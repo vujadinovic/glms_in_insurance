@@ -71,6 +71,11 @@ def fix_anomalies(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def drop_late_renewals(df: pd.DataFrame) -> pd.DataFrame:
+    keep = df[config.PERIOD_START_COL] < config.RENEWAL_CUTOFF
+    return df[keep].reset_index(drop=True)
+
+
 def drop_unused_columns(df: pd.DataFrame) -> pd.DataFrame:
     raw_date_cols = [c for c in config.DATE_COLS if c != config.PERIOD_START_COL]
     to_drop = set(config.DROPPED_COLUMNS) | set(raw_date_cols) | {"Year_matriculation"}
@@ -79,6 +84,7 @@ def drop_unused_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 def build_dataset(path: Path = config.RAW_FILE) -> pd.DataFrame:
     df = load_raw(path)
+    df = drop_late_renewals(df)
     df = add_derived_features(df)
     df = fix_anomalies(df)
     df = drop_unused_columns(df)

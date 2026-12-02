@@ -21,6 +21,7 @@ SPLIT_FRACTIONS = {"train": 0.6, "val": 0.2, "test": 0.2}
 SPLIT_COL = "split"
 
 OBSERVATION_END = pd.Timestamp("2018-12-31")
+RENEWAL_CUTOFF = pd.Timestamp("2018-06-01")
 DAYS_PER_YEAR = 365.0
 MIN_EXPOSURE = 1.0 / DAYS_PER_YEAR
 MIN_DRIVING_AGE = 18

@@ -15,3 +15,9 @@ artifacts/*
 !artifacts/.gitkeep
 
 inspo.png
+
+# lokalni eksperimenti (NN, CANN, XGBoost na GLM rezidualima)
+eksperimenti/
+
+# rad o datasetu (Segura-Gisbert, Lledo, Pavia)
+lledo pavia.pdf
