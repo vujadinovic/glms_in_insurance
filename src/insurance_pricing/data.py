@@ -71,6 +71,16 @@ def fix_anomalies(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def keep_first_record(df: pd.DataFrame) -> pd.DataFrame:
+    """Keep the earliest row of each ID.
+
+    Later rows of an ID re-count claims from earlier rows, so N_claims_year
+    means one policy year only in the first row.
+    """
+    order = df.sort_values([config.ID_COL, config.PERIOD_START_COL], kind="stable")
+    return order.drop_duplicates(config.ID_COL, keep="first").reset_index(drop=True)
+
+
 def drop_late_renewals(df: pd.DataFrame) -> pd.DataFrame:
     keep = df[config.PERIOD_START_COL] < config.RENEWAL_CUTOFF
     return df[keep].reset_index(drop=True)
@@ -84,6 +94,7 @@ def drop_unused_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 def build_dataset(path: Path = config.RAW_FILE) -> pd.DataFrame:
     df = load_raw(path)
+    df = keep_first_record(df)
     df = drop_late_renewals(df)
     df = add_derived_features(df)
     df = fix_anomalies(df)

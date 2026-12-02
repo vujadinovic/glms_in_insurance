@@ -11,7 +11,7 @@ ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
 FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
 
 RAW_FILE = RAW_DIR / "Motor vehicle insurance data.csv"
-PROCESSED_FILE = PROCESSED_DIR / "policy_years.parquet"
+PROCESSED_FILE = PROCESSED_DIR / "first_records.parquet"
 
 CSV_SEPARATOR = ";"
 DATE_FORMAT = "%d/%m/%Y"
@@ -21,7 +21,7 @@ SPLIT_FRACTIONS = {"train": 0.6, "val": 0.2, "test": 0.2}
 SPLIT_COL = "split"
 
 OBSERVATION_END = pd.Timestamp("2018-12-31")
-RENEWAL_CUTOFF = pd.Timestamp("2018-06-01")
+RENEWAL_CUTOFF = pd.Timestamp("2018-01-01")
 DAYS_PER_YEAR = 365.0
 MIN_EXPOSURE = 1.0 / DAYS_PER_YEAR
 MIN_DRIVING_AGE = 18
@@ -79,11 +79,11 @@ GLM_CATEGORICAL_FEATURES = [
     "Type_fuel",
     "Distribution_channel",
     "Payment",
-    RENEWAL_YEAR_COL,
 ]
 
 GLM_EXCLUDED_FEATURES = {
     "Length": "strongly correlated with Weight and Cylinder_capacity, missing for about 10% of rows",
+    RENEWAL_YEAR_COL: "only a diagnostic: with first rows and the 2018 cutoff it carries no stable effect",
 }
 
 N_BINS = 6
@@ -104,7 +104,6 @@ XGB_NUMERIC_FEATURES = [
     "Second_driver",
     "Distribution_channel",
     "Payment",
-    RENEWAL_YEAR_COL,
 ]
 
 XGB_CATEGORICAL_FEATURES = [
