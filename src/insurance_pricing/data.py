@@ -38,6 +38,7 @@ def add_derived_features(df: pd.DataFrame) -> pd.DataFrame:
     df[config.LICENCE_YEARS_COL] = _years_between(df["Date_driving_licence"], start)
     df[config.VEHICLE_AGE_COL] = start.dt.year - df["Year_matriculation"]
     df[config.RENEWAL_YEAR_COL] = start.dt.year
+    df[config.NEW_BUSINESS_COL] = (df["Date_start_contract"] == start).astype(int)
     return df
 
 

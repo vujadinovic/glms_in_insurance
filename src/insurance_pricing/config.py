@@ -48,6 +48,7 @@ DRIVER_AGE_COL = "driver_age"
 LICENCE_YEARS_COL = "licence_years"
 VEHICLE_AGE_COL = "vehicle_age"
 RENEWAL_YEAR_COL = "renewal_year"
+NEW_BUSINESS_COL = "new_business"
 
 DROPPED_COLUMNS = {
     "N_claims_history": "contains the target: end-of-observation snapshot with N_claims_history >= N_claims_year",
@@ -79,6 +80,7 @@ GLM_CATEGORICAL_FEATURES = [
     "Type_fuel",
     "Distribution_channel",
     "Payment",
+    NEW_BUSINESS_COL,
 ]
 
 GLM_EXCLUDED_FEATURES = {
@@ -104,6 +106,7 @@ XGB_NUMERIC_FEATURES = [
     "Second_driver",
     "Distribution_channel",
     "Payment",
+    NEW_BUSINESS_COL,
 ]
 
 XGB_CATEGORICAL_FEATURES = [
