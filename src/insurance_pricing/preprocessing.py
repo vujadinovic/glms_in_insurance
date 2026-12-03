@@ -26,8 +26,23 @@ class GLMPreprocessor:
     def features(self) -> list[str]:
         return self.binned_features + self.categorical_features
 
-    def fit(self, df: pd.DataFrame) -> "GLMPreprocessor":
-        self.bin_edges_ = {col: self._quantile_edges(df[col]) for col in self.binned_features}
+    def fit(
+        self,
+        df: pd.DataFrame,
+        bin_edges: dict[str, np.ndarray] | None = None,
+        reference_levels: dict[str, str] | None = None,
+    ) -> "GLMPreprocessor":
+        """Fit bins and levels on df.
+
+        bin_edges and reference_levels, when given, are used for the features
+        they contain instead of the values from df (to compare two fits).
+        """
+        bin_edges = bin_edges or {}
+        reference_levels = reference_levels or {}
+        self.bin_edges_ = {
+            col: bin_edges[col] if col in bin_edges else self._quantile_edges(df[col])
+            for col in self.binned_features
+        }
         levels_df = self._to_levels(df)
         weights = df[config.EXPOSURE_COL]
 
@@ -41,7 +56,7 @@ class GLMPreprocessor:
             else:
                 levels = sorted(exposure_by_level.index)
             self.levels_[col] = levels
-            self.reference_levels_[col] = exposure_by_level.idxmax()
+            self.reference_levels_[col] = reference_levels.get(col, exposure_by_level.idxmax())
 
         self.linear_means_ = {col: float(np.average(df[col], weights=weights)) for col in self.linear_features}
 

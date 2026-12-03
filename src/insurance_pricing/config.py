@@ -12,6 +12,7 @@ FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
 
 RAW_FILE = RAW_DIR / "Motor vehicle insurance data.csv"
 PROCESSED_FILE = PROCESSED_DIR / "single_year_records.parquet"
+PROCESSED_FILE_B = PROCESSED_DIR / "all_rows_differenced.parquet"
 
 CSV_SEPARATOR = ";"
 DATE_FORMAT = "%d/%m/%Y"
@@ -33,6 +34,9 @@ MIN_DRIVING_AGE = 18
 
 ID_COL = "ID"
 N_CLAIMS_COL = "N_claims_year"
+# Option B keeps the original N_claims_year here and puts c(k) in N_CLAIMS_COL.
+N_CLAIMS_RAW_COL = "N_claims_raw"
+ROW_INDEX_COL = "row_index"
 COST_CLAIMS_COL = "Cost_claims_year"
 EXPOSURE_COL = "exposure"
 

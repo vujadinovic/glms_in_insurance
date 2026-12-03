@@ -120,6 +120,50 @@ def build_dataset(path: Path = config.RAW_FILE) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+def add_row_index(df: pd.DataFrame) -> pd.DataFrame:
+    """Order rows by ID and period start; row_index k = 0 for the first row of an ID."""
+    df = df.sort_values([config.ID_COL, config.PERIOD_START_COL], kind="stable").reset_index(drop=True)
+    df[config.ROW_INDEX_COL] = df.groupby(config.ID_COL).cumcount()
+    return df
+
+
+def add_single_year_claims(df: pd.DataFrame) -> pd.DataFrame:
+    """Option B: claims of one policy year by differencing, c(k) = N(k) - N(k+1).
+
+    N(k) counts claims from the start of row k to the end of the policy or the
+    data, so the difference of two rows is the count of the earlier year. The
+    last row of an ID keeps N. Rows with N(k) = 0 get c = 0. Rows with
+    0 < N(k) <= N(k+1) do not fit this reading and are removed.
+    Needs add_row_index first.
+    """
+    df = df.copy()
+    raw = df[config.N_CLAIMS_COL]
+    next_raw = df.groupby(config.ID_COL)[config.N_CLAIMS_COL].shift(-1)
+    has_next = next_raw.notna()
+    next_raw = next_raw.fillna(0)
+
+    df[config.N_CLAIMS_RAW_COL] = raw
+    df[config.N_CLAIMS_COL] = np.where(raw == 0, 0, raw - next_raw).astype(int)
+    bad = has_next & (raw > 0) & (raw <= next_raw)
+    return df[~bad].reset_index(drop=True)
+
+
+def select_period_b(df: pd.DataFrame) -> pd.DataFrame:
+    return df[df[config.PERIOD_START_COL] <= config.PERIOD_START_MAX].reset_index(drop=True)
+
+
+def build_dataset_b(path: Path = config.RAW_FILE) -> pd.DataFrame:
+    df = load_raw(path)
+    df = add_row_index(df)
+    df = add_single_year_claims(df)
+    df = select_period_b(df)
+    df = add_derived_features(df)
+    df = drop_zero_exposure(df)
+    df = fix_anomalies(df)
+    df = drop_unused_columns(df)
+    return df.reset_index(drop=True)
+
+
 def save_processed(df: pd.DataFrame, path: Path = config.PROCESSED_FILE) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(path, index=False)

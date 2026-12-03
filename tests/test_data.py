@@ -84,3 +84,21 @@ def test_split_is_train_and_test_only():
     df = pd.DataFrame({config.ID_COL: np.arange(100)})
     out = split.assign_split(df)
     assert out[config.SPLIT_COL].value_counts().to_dict() == {"train": 80, "test": 20}
+
+
+def test_single_year_claims_by_differencing():
+    rows = pd.DataFrame(
+        {
+            config.ID_COL: [12, 12, 12, 7, 7, 9, 9],
+            config.PERIOD_START_COL: pd.to_datetime(
+                ["2016-04-05", "2017-04-05", "2018-04-05", "2016-01-01", "2017-01-01", "2016-01-01", "2017-01-01"]
+            ),
+            config.N_CLAIMS_COL: [8, 4, 0, 0, 2, 1, 1],
+        }
+    )
+    out = data.add_single_year_claims(data.add_row_index(rows))
+    by_id = out.groupby(config.ID_COL)[config.N_CLAIMS_COL].apply(list).to_dict()
+    assert by_id[12] == [4, 4, 0]
+    assert by_id[7] == [0, 2]
+    assert by_id[9] == [1]  # first row has 0 < N(k) <= N(k+1), removed
+    assert list(out.loc[out[config.ID_COL] == 12, config.ROW_INDEX_COL]) == [0, 1, 2]
