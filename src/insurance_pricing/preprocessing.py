@@ -10,10 +10,13 @@ class GLMPreprocessor:
         binned_features: list[str] = config.GLM_BINNED_FEATURES,
         categorical_features: list[str] = config.GLM_CATEGORICAL_FEATURES,
         n_bins: int = config.N_BINS,
+        linear_features: list[str] = config.GLM_LINEAR_FEATURES,
     ):
         self.binned_features = list(binned_features)
         self.categorical_features = list(categorical_features)
+        self.linear_features = list(linear_features)
         self.n_bins = n_bins
+        self.linear_means_: dict[str, float] = {}
         self.bin_edges_: dict[str, np.ndarray] = {}
         self.levels_: dict[str, list[str]] = {}
         self.reference_levels_: dict[str, str] = {}
@@ -40,7 +43,9 @@ class GLMPreprocessor:
             self.levels_[col] = levels
             self.reference_levels_[col] = exposure_by_level.idxmax()
 
-        self.feature_names_ = [config.INTERCEPT_COL] + [
+        self.linear_means_ = {col: float(np.average(df[col], weights=weights)) for col in self.linear_features}
+
+        self.feature_names_ = [config.INTERCEPT_COL] + list(self.linear_features) + [
             self._column_name(col, lvl)
             for col in self.features
             for lvl in self.levels_[col]
@@ -54,6 +59,8 @@ class GLMPreprocessor:
 
         levels_df = self._to_levels(df)
         columns = {config.INTERCEPT_COL: np.ones(len(df))}
+        for col in self.linear_features:
+            columns[col] = (df[col] - self.linear_means_[col]).to_numpy(dtype=float)
         for col in self.features:
             values = self._map_unseen(col, levels_df[col])
             for lvl in self.levels_[col]:

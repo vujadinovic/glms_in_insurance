@@ -11,19 +11,24 @@ ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
 FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
 
 RAW_FILE = RAW_DIR / "Motor vehicle insurance data.csv"
-PROCESSED_FILE = PROCESSED_DIR / "first_records.parquet"
+PROCESSED_FILE = PROCESSED_DIR / "single_year_records.parquet"
 
 CSV_SEPARATOR = ";"
 DATE_FORMAT = "%d/%m/%Y"
 
 SEED = 11231
-SPLIT_FRACTIONS = {"train": 0.6, "val": 0.2, "test": 0.2}
+SPLIT_FRACTIONS = {"train": 0.8, "test": 0.2}
 SPLIT_COL = "split"
+N_FOLDS = 5
+FOLD_COL = "fold"
 
-OBSERVATION_END = pd.Timestamp("2018-12-31")
-RENEWAL_CUTOFF = pd.Timestamp("2018-01-01")
+# Last renewal and last contract start in the data (no rows in December 2018).
+OBSERVATION_END = pd.Timestamp("2018-11-30")
+# Option A: first row of an ID whose period starts in this window. Every such ID
+# has one row only, so N_claims_year counts the claims of that one period.
+PERIOD_START_MIN = pd.Timestamp("2017-12-01")
+PERIOD_START_MAX = pd.Timestamp("2018-06-30")
 DAYS_PER_YEAR = 365.0
-MIN_EXPOSURE = 1.0 / DAYS_PER_YEAR
 MIN_DRIVING_AGE = 18
 
 ID_COL = "ID"
@@ -49,6 +54,7 @@ LICENCE_YEARS_COL = "licence_years"
 VEHICLE_AGE_COL = "vehicle_age"
 RENEWAL_YEAR_COL = "renewal_year"
 NEW_BUSINESS_COL = "new_business"
+START_MONTH_COL = "start_month"
 
 DROPPED_COLUMNS = {
     "N_claims_history": "contains the target: end-of-observation snapshot with N_claims_history >= N_claims_year",
@@ -64,7 +70,9 @@ DROPPED_COLUMNS = {
 
 KEEP_FOR_TARGET = [N_CLAIMS_COL, COST_CLAIMS_COL, EXPOSURE_COL]
 
-GLM_BINNED_FEATURES = [
+# All features that notebook 02 tries. Backward selection with 5-fold CV on the
+# train set keeps the GLM_BINNED_FEATURES and GLM_CATEGORICAL_FEATURES below.
+GLM_CANDIDATE_BINNED_FEATURES = [
     DRIVER_AGE_COL,
     LICENCE_YEARS_COL,
     VEHICLE_AGE_COL,
@@ -73,22 +81,45 @@ GLM_BINNED_FEATURES = [
     "Weight",
 ]
 
-GLM_CATEGORICAL_FEATURES = [
+GLM_CANDIDATE_CATEGORICAL_FEATURES = [
     "Type_risk",
     "Area",
     "Second_driver",
     "Type_fuel",
     "Distribution_channel",
     "Payment",
-    NEW_BUSINESS_COL,
 ]
+
+GLM_BINNED_FEATURES = [
+    LICENCE_YEARS_COL,
+    VEHICLE_AGE_COL,
+    "Power",
+    "Weight",
+]
+
+GLM_CATEGORICAL_FEATURES = [
+    "Type_risk",
+    "Area",
+    "Second_driver",
+    "Type_fuel",
+    "Payment",
+]
+
+# Numeric features entered as one centered linear term (log scale).
+GLM_LINEAR_FEATURES = [START_MONTH_COL]
 
 GLM_EXCLUDED_FEATURES = {
     "Length": "strongly correlated with Weight and Cylinder_capacity, missing for about 10% of rows",
-    RENEWAL_YEAR_COL: "only a diagnostic: with first rows and the 2018 cutoff it carries no stable effect",
+    RENEWAL_YEAR_COL: "only a diagnostic: start_month covers the time effect inside the window",
+    NEW_BUSINESS_COL: "almost constant: 99.3% of the rows are new contracts",
 }
 
-N_BINS = 6
+# start_month is a control variable for late claim reports (IBNR): a later start
+# leaves less time to report claims before the data was extracted. It is not a
+# risk factor, so tariff relativities for it are not used.
+CONTROL_FEATURES = [START_MONTH_COL]
+
+N_BINS = 4
 UNKNOWN_LEVEL = "unknown"
 INTERCEPT_COL = "intercept"
 
@@ -106,7 +137,7 @@ XGB_NUMERIC_FEATURES = [
     "Second_driver",
     "Distribution_channel",
     "Payment",
-    NEW_BUSINESS_COL,
+    START_MONTH_COL,
 ]
 
 XGB_CATEGORICAL_FEATURES = [

@@ -1,6 +1,7 @@
+import numpy as np
 import pandas as pd
 
-from insurance_pricing import config, data
+from insurance_pricing import config, data, split
 
 
 def _rows():
@@ -22,7 +23,64 @@ def test_keep_first_record_takes_earliest_row_per_id():
     assert out[config.ID_COL].is_unique
 
 
-def test_drop_late_renewals_uses_cutoff():
-    out = data.drop_late_renewals(data.keep_first_record(_rows()))
-    assert (out[config.PERIOD_START_COL] < config.RENEWAL_CUTOFF).all()
-    assert list(out[config.ID_COL]) == [1, 2]
+def test_select_period_keeps_window_only():
+    rows = pd.DataFrame(
+        {
+            config.ID_COL: [1, 2, 3, 4],
+            config.PERIOD_START_COL: pd.to_datetime(
+                ["2017-11-30", "2017-12-01", "2018-06-30", "2018-07-01"]
+            ),
+        }
+    )
+    out = data.select_period(rows)
+    assert list(out[config.ID_COL]) == [2, 3]
+
+
+def _periods(start, next_renewal, lapse):
+    return pd.DataFrame(
+        {
+            config.PERIOD_START_COL: pd.to_datetime(start),
+            config.PERIOD_END_COL: pd.to_datetime(next_renewal),
+            config.LAPSE_DATE_COL: pd.to_datetime(lapse),
+        }
+    )
+
+
+def test_exposure_is_zero_when_lapse_on_or_before_start():
+    df = _periods(
+        ["2017-03-01", "2017-03-01"],
+        ["2018-03-01", "2018-03-01"],
+        ["2017-03-01", "2016-12-01"],
+    )
+    assert list(data.compute_exposure(df)) == [0.0, 0.0]
+
+
+def test_exposure_ends_at_lapse_next_renewal_or_end_of_data():
+    df = _periods(
+        ["2017-01-01", "2017-01-01", "2018-06-01"],
+        ["2018-01-01", "2018-01-01", "2019-06-01"],
+        ["2017-07-02", None, None],
+    )
+    out = data.compute_exposure(df).to_numpy()
+    expected = np.array([182, 365, (config.OBSERVATION_END - pd.Timestamp("2018-06-01")).days]) / 365
+    assert np.allclose(out, expected)
+
+
+def test_start_month_counts_from_window_start():
+    rows = pd.DataFrame(
+        {config.PERIOD_START_COL: pd.to_datetime(["2017-12-01", "2018-01-31", "2018-06-30"])}
+    )
+    assert list(data._months_between(config.PERIOD_START_MIN, rows[config.PERIOD_START_COL])) == [0, 1, 6]
+
+
+def test_folds_keep_ids_together():
+    df = pd.DataFrame({config.ID_COL: np.repeat(np.arange(50), 3)})
+    out = split.assign_folds(df, n_folds=5)
+    assert split.groups_are_disjoint(out, label_col=config.FOLD_COL)
+    assert sorted(out[config.FOLD_COL].unique()) == [0, 1, 2, 3, 4]
+
+
+def test_split_is_train_and_test_only():
+    df = pd.DataFrame({config.ID_COL: np.arange(100)})
+    out = split.assign_split(df)
+    assert out[config.SPLIT_COL].value_counts().to_dict() == {"train": 80, "test": 20}

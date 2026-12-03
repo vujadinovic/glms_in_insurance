@@ -3,7 +3,7 @@ import pandas as pd
 
 from insurance_pricing import config
 
-SPLIT_ORDER = ["train", "val", "test"]
+SPLIT_ORDER = ["train", "test"]
 
 
 def assign_split(
@@ -17,21 +17,38 @@ def assign_split(
     shuffled = np.random.default_rng(seed).permutation(groups)
 
     n = len(shuffled)
-    n_train = int(fractions["train"] * n)
-    n_val = int(fractions["val"] * n)
-
     labels = np.empty(n, dtype=object)
-    labels[:n_train] = "train"
-    labels[n_train : n_train + n_val] = "val"
-    labels[n_train + n_val :] = "test"
+    start = 0
+    names = list(fractions)
+    for i, name in enumerate(names):
+        stop = n if i == len(names) - 1 else start + int(fractions[name] * n)
+        labels[start:stop] = name
+        start = stop
 
     mapping = pd.Series(labels, index=shuffled)
     df[config.SPLIT_COL] = df[group_col].map(mapping)
     return df
 
 
-def groups_are_disjoint(df: pd.DataFrame, group_col: str = config.ID_COL) -> bool:
-    return bool((df.groupby(group_col)[config.SPLIT_COL].nunique() == 1).all())
+def assign_folds(
+    df: pd.DataFrame,
+    n_folds: int = config.N_FOLDS,
+    group_col: str = config.ID_COL,
+    seed: int = config.SEED,
+) -> pd.DataFrame:
+    """Give every group (ID) one fold number 0..n_folds-1, about equal in size."""
+    df = df.copy()
+    groups = np.sort(df[group_col].unique())
+    shuffled = np.random.default_rng(seed + 1).permutation(groups)
+    mapping = pd.Series(np.arange(len(shuffled)) % n_folds, index=shuffled)
+    df[config.FOLD_COL] = df[group_col].map(mapping).astype(int)
+    return df
+
+
+def groups_are_disjoint(
+    df: pd.DataFrame, group_col: str = config.ID_COL, label_col: str = config.SPLIT_COL
+) -> bool:
+    return bool((df.groupby(group_col)[label_col].nunique() == 1).all())
 
 
 def split_summary(df: pd.DataFrame) -> pd.DataFrame:

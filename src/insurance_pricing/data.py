@@ -18,16 +18,23 @@ def _years_between(start: pd.Series, end: pd.Series) -> pd.Series:
 
 
 def compute_exposure(df: pd.DataFrame) -> pd.Series:
+    """Years from the period start to the first of: next renewal, lapse, end of data.
+
+    A policy that lapses on or before its period start has exposure 0.
+    """
     start = df[config.PERIOD_START_COL]
-    period_end = df[config.PERIOD_END_COL]
+    end = df[config.PERIOD_END_COL]
     lapse = df[config.LAPSE_DATE_COL]
 
-    lapse_in_period = lapse.notna() & (lapse > start) & (lapse < period_end)
-    end = period_end.where(~lapse_in_period, lapse)
+    end = end.where(~(lapse.notna() & (lapse < end)), lapse)
     end = end.where(end < config.OBSERVATION_END, config.OBSERVATION_END)
 
     exposure = _years_between(start, end)
-    return exposure.clip(lower=config.MIN_EXPOSURE, upper=1.0)
+    return exposure.clip(lower=0.0, upper=1.0)
+
+
+def _months_between(start: pd.Timestamp, dates: pd.Series) -> pd.Series:
+    return (dates.dt.year - start.year) * 12 + (dates.dt.month - start.month)
 
 
 def add_derived_features(df: pd.DataFrame) -> pd.DataFrame:
@@ -39,6 +46,7 @@ def add_derived_features(df: pd.DataFrame) -> pd.DataFrame:
     df[config.VEHICLE_AGE_COL] = start.dt.year - df["Year_matriculation"]
     df[config.RENEWAL_YEAR_COL] = start.dt.year
     df[config.NEW_BUSINESS_COL] = (df["Date_start_contract"] == start).astype(int)
+    df[config.START_MONTH_COL] = _months_between(config.PERIOD_START_MIN, start)
     return df
 
 
@@ -75,16 +83,24 @@ def fix_anomalies(df: pd.DataFrame) -> pd.DataFrame:
 def keep_first_record(df: pd.DataFrame) -> pd.DataFrame:
     """Keep the earliest row of each ID.
 
-    Later rows of an ID re-count claims from earlier rows, so N_claims_year
-    means one policy year only in the first row.
+    N_claims_year of a row counts claims from its period start to the end of
+    the policy or the data, so it covers several policy years when the ID has
+    later rows. select_period then keeps only first rows that are the only row
+    of their ID.
     """
     order = df.sort_values([config.ID_COL, config.PERIOD_START_COL], kind="stable")
     return order.drop_duplicates(config.ID_COL, keep="first").reset_index(drop=True)
 
 
-def drop_late_renewals(df: pd.DataFrame) -> pd.DataFrame:
-    keep = df[config.PERIOD_START_COL] < config.RENEWAL_CUTOFF
+def select_period(df: pd.DataFrame) -> pd.DataFrame:
+    start = df[config.PERIOD_START_COL]
+    keep = (start >= config.PERIOD_START_MIN) & (start <= config.PERIOD_START_MAX)
     return df[keep].reset_index(drop=True)
+
+
+def drop_zero_exposure(df: pd.DataFrame) -> pd.DataFrame:
+    """Drop rows whose policy lapsed on or before the period start."""
+    return df[df[config.EXPOSURE_COL] > 0].reset_index(drop=True)
 
 
 def drop_unused_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -96,8 +112,9 @@ def drop_unused_columns(df: pd.DataFrame) -> pd.DataFrame:
 def build_dataset(path: Path = config.RAW_FILE) -> pd.DataFrame:
     df = load_raw(path)
     df = keep_first_record(df)
-    df = drop_late_renewals(df)
+    df = select_period(df)
     df = add_derived_features(df)
+    df = drop_zero_exposure(df)
     df = fix_anomalies(df)
     df = drop_unused_columns(df)
     return df.reset_index(drop=True)
