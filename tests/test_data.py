@@ -84,3 +84,9 @@ def test_split_is_train_and_test_only():
     df = pd.DataFrame({config.ID_COL: np.arange(100)})
     out = split.assign_split(df)
     assert out[config.SPLIT_COL].value_counts().to_dict() == {"train": 80, "test": 20}
+
+
+def test_drop_out_of_scope_removes_listed_levels_only():
+    df = pd.DataFrame({config.ID_COL: [1, 2, 3, 4], "Type_risk": [1, 4, 3, 4]})
+    out = data.drop_out_of_scope(df, {"Type_risk": [4]})
+    assert out[config.ID_COL].tolist() == [1, 3]
