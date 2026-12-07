@@ -74,6 +74,13 @@ DROPPED_COLUMNS = {
 
 KEEP_FOR_TARGET = [N_CLAIMS_COL, COST_CLAIMS_COL, EXPOSURE_COL]
 
+# Rows outside the scope of the models. Type_risk 4 (agricultural vehicles) has
+# 26 rows and no claims, so a GLM cannot estimate its own factor, and a merge
+# with another level overprices it and changes that level (notebook 02). In
+# practice it is a separate product. data.drop_out_of_scope removes these rows
+# after the train/test split and folds are made, so the split stays the same.
+OUT_OF_SCOPE_LEVELS = {"Type_risk": [4]}
+
 # All features that notebook 02 tries. Backward selection with 5-fold CV on the
 # train set keeps the GLM_BINNED_FEATURES and GLM_CATEGORICAL_FEATURES below.
 GLM_CANDIDATE_BINNED_FEATURES = [

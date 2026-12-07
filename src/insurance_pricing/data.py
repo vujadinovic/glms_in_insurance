@@ -103,6 +103,20 @@ def drop_zero_exposure(df: pd.DataFrame) -> pd.DataFrame:
     return df[df[config.EXPOSURE_COL] > 0].reset_index(drop=True)
 
 
+def drop_out_of_scope(
+    df: pd.DataFrame, levels: dict[str, list] = config.OUT_OF_SCOPE_LEVELS
+) -> pd.DataFrame:
+    """Drop rows whose level is outside the scope of the models.
+
+    Call it after split.assign_split and split.assign_folds: both shuffle the
+    IDs that are present, so dropping rows before them changes the split.
+    """
+    keep = pd.Series(True, index=df.index)
+    for col, values in levels.items():
+        keep &= ~df[col].isin(values)
+    return df[keep].reset_index(drop=True)
+
+
 def drop_unused_columns(df: pd.DataFrame) -> pd.DataFrame:
     raw_date_cols = [c for c in config.DATE_COLS if c != config.PERIOD_START_COL]
     to_drop = set(config.DROPPED_COLUMNS) | set(raw_date_cols) | {"Year_matriculation"}

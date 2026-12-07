@@ -102,3 +102,9 @@ def test_single_year_claims_by_differencing():
     assert by_id[7] == [0, 2]
     assert by_id[9] == [1]  # first row has 0 < N(k) <= N(k+1), removed
     assert list(out.loc[out[config.ID_COL] == 12, config.ROW_INDEX_COL]) == [0, 1, 2]
+
+
+def test_drop_out_of_scope_removes_listed_levels_only():
+    df = pd.DataFrame({config.ID_COL: [1, 2, 3, 4], "Type_risk": [1, 4, 3, 4]})
+    out = data.drop_out_of_scope(df, {"Type_risk": [4]})
+    assert out[config.ID_COL].tolist() == [1, 3]
