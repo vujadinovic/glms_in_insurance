@@ -3,7 +3,8 @@
 
 Claim frequency-severity modelling on motor insurance data: Poisson/NB/Gamma/Tweedie GLMs vs. XGBoost, served with FastAPI and Docker.
 
-**Live demo:** _Hugging Face Space link (added after the first deploy)_
+**Live demo:** _Render link (added after the first deploy)_. The free service sleeps after
+15 minutes without visitors, so the first request can take about a minute.
 
 > **Note on the data.** The deployed models use a much smaller subset of the dataset
 > (7,038 one-year policies) because of an unusual pattern in the claim counts.
@@ -74,9 +75,10 @@ curl -X POST http://localhost:7860/api/predict -H "Content-Type: application/jso
 
 ### Deployment
 
-`.github/workflows/ci.yml` runs the tests, builds the image and starts it. On a push
-to `main` it uploads the app to a Hugging Face Docker Space (`space/README.md` is the
-Space's README). It needs the repository variable `HF_SPACE_ID` and the secret `HF_TOKEN`.
+`.github/workflows/ci.yml` runs the tests, builds the image and starts it.
+`render.yaml` describes the Render web service (Docker, free plan): Render builds the
+same `Dockerfile` and deploys a commit on `main` only after these checks pass. The
+server listens on `$PORT` (default 7860). No secrets are needed in GitHub.
 
 ## Data
 

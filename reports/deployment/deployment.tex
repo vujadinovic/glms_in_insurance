@@ -135,9 +135,9 @@
 \vspace{6.5cm}
 {\LARGE OD MODELA DO SAJTA}\par\vspace{2mm}
 {\large\bfseries Postavljanje modela frekvencije šteta na veb:\\
-FastAPI, Docker i Hugging Face Spaces}\par
+FastAPI, Docker i Render}\par
 \vfill
-{\bfseries 7. decembar 2026.}\par
+{\bfseries 7. i 8. decembar 2026.}\par
 \vspace{1cm}
 \end{titlepage}
 
@@ -245,8 +245,8 @@ tests/test\_predict.py & test pariteta treninga i serviranja \\
 tests/test\_api.py & testovi API-ja \\
 requirements-api.txt & paketi potrebni serveru, sa tačnim verzijama \\
 Dockerfile, .dockerignore & recept za Docker sliku \\
-.github/workflows/ci.yml & testovi, izgradnja slike i postavljanje \\
-space/README.md & opis Hugging Face Space-a \\
+.github/workflows/ci.yml & testovi i izgradnja slike \\
+render.yaml & opis veb servisa na Renderu \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -580,7 +580,7 @@ prave slike u standardnom formatu OCI \eng{Open Container Initiative}.
 \section{Dockerfile}
 
 \program\label{pr:docker}
-\kod[{}]{../../Dockerfile}{1}{41}
+\kod[{}]{../../Dockerfile}{1}{43}
 
 Objašnjenje redom:
 \begin{enumerate}
@@ -588,8 +588,9 @@ Objašnjenje redom:
   ista kao lokalno.
 \item XGBoost koristi biblioteku OpenMP (\kol{libgomp1}) za paralelno računanje, a slim slika
   je nema. Bez ovog koraka uvoz paketa \kol{xgboost} pada.
-\item Kontejner ne radi kao administrator, već kao korisnik sa brojem 1000. To je dobra
-  bezbednosna praksa, a Hugging Face Spaces to i zahteva \cite{hfdocker}.
+\item Kontejner ne radi kao administrator, već kao običan korisnik sa brojem 1000. To je
+  dobra bezbednosna praksa: ako neko iskoristi grešku u serveru, nema administratorska
+  prava u kontejneru.
 \item Prvo se kopira samo \kol{requirements-api.txt} i instaliraju se paketi, pa tek onda
   kod. Kod se menja često, a paketi retko; zahvaljujući ovom redosledu, promena koda ne
   pokreće ponovnu instalaciju paketa (zadatak~\ref{zad:redosled}).
@@ -597,7 +598,12 @@ Objašnjenje redom:
   \kol{config.PROJECT_ROOT} pokazuje na \kol{/app}.
 \item \kol{HEALTHCHECK} na svakih 30 sekundi poziva \kol{/health}. Kontejner koji ne odgovara
   dobija status \kol{unhealthy}.
-\item \kol{CMD} pokreće Uvicorn na portu 7860, koji Hugging Face Spaces očekuje.
+\item Port se čita iz promenljive okruženja \kol{PORT}; ako ona ne postoji, koristi se 7860.
+  Podešavanje iz okruženja, a ne iz koda, je pravilo \emph{Twelve-Factor} aplikacija
+  \cite{twelve}: ista slika radi lokalno i na Renderu. Zato \kol{CMD} pokreće ljusku
+  (\kol{sh -c}), koja zameni \kol{${PORT:-7860}} brojem porta. Reč \kol{exec} zameni
+  ljusku Uvicornom, pa Uvicorn dobija signal za zaustavljanje i gasi se uredno.
+  \kol{HEALTHCHECK} takođe čita \kol{PORT}.
 \end{enumerate}
 
 Fajl \kol{requirements-api.txt} sadrži samo pakete koje server koristi, sa tačnim
@@ -654,7 +660,7 @@ problema.
 \section{GitHub Actions}
 
 GitHub Actions \cite{ghactions} izvršava zadatke na serverima GitHub-a posle svakog
-\kol{git push}. Fajl \kol{.github/workflows/ci.yml} ima tri posla.
+\kol{git push}. Fajl \kol{.github/workflows/ci.yml} ima dva posla.
 
 \begin{enumerate}
 \item \kol{test}: instalira \emph{iste} pakete kao Docker slika, plus \kol{pytest} i
@@ -662,38 +668,63 @@ GitHub Actions \cite{ghactions} izvršava zadatke na serverima GitHub-a posle sv
   okruženje notebooka. Ovo je provereno lokalno, u praznom virtuelnom okruženju: svih 31
   testova prolazi bez paketa \kol{statsmodels}.
 \item \kol{docker}: izgradi sliku, pokrene je i proveri \kol{/health} i \kol{/api/meta}.
-\item \kol{deploy}: samo za \kol{push} na granu \kol{main}, i samo ako su prva dva posla
-  uspela. Sakupi fajlove potrebne Space-u i pošalje ih na Hugging Face.
 \end{enumerate}
 
+Posla za objavljivanje nema u ovom fajlu. Objavljivanje radi Render (sledeći odeljak), i to tek
+kada oba posla uspeju.
+
 \program\label{pr:ci}
-\kod[{}]{../../.github/workflows/ci.yml}{14}{27}
+\kod[{}]{../../.github/workflows/ci.yml}{13}{26}
 
 Pravilo ,,objavi samo ako testovi prođu'' je suština \emph{kontinuirane isporuke}
 \eng{continuous delivery}: na sajt ne može stići verzija koja ruši testove.
 
-\section{Hugging Face Spaces}
+\section{Render}
 
-Hugging Face Spaces je besplatan hosting za demonstracije modela \cite{hfdocker}. Space tipa
-,,Docker'' izgradi sliku iz Dockerfile-a i pokrene je. Podešavanja Space-a se pišu u zaglavlju
-fajla \kol{README.md} (\kol{sdk: docker}, \kol{app_port: 7860}) \cite{hfconfig}. Pošto
-projekat već ima svoj \kol{README.md}, Space dobija poseban fajl \kol{space/README.md}, koji
-posao \kol{deploy} kopira pod imenom \kol{README.md}.
+Prvi plan je bio Hugging Face Spaces. Space tipa ,,Docker'' izgradi sliku iz Dockerfile-a i
+pokrene je. U julu 2026.\ Hugging Face je promenio uslove: Docker i Gradio Space-ovi sada
+traže plaćeni nalog, a besplatni su samo statički Space-ovi \cite{hfpaid}. Statički Space
+bi tražio da se predviđanje prepiše u JavaScript, pa ne bi bilo ni FastAPI-ja ni Dockera
+uživo. Zato je izabran Render \cite{renderfree}, koji ima besplatan veb servis iz
+Dockerfile-a. Promena je mala, jer je slika ista: menja se samo mesto gde ona radi.
 
-Koraci koje autor radi sam, jer zahtevaju nalog i tajni ključ:
+Render pravi sliku sam, iz GitHub repozitorijuma, i poštuje \kol{.dockerignore}
+\cite{renderdocker}. Servis je opisan u fajlu \kol{render.yaml} (tzv.\ \emph{Blueprint})
+\cite{renderblueprint}:
+
+\program\label{pr:render}
+\kod[{}]{../../render.yaml}{1}{15}
+
 \begin{enumerate}
-\item Napraviti nalog na Hugging Face i novi Space: SDK \emph{Docker}, hardver
-  \emph{CPU basic} (besplatan).
-\item Napraviti pristupni token sa pravom pisanja (Settings, Access Tokens).
-\item Na GitHub-u, u podešavanjima repozitorijuma, dodati tajnu \kol{HF_TOKEN} sa tim tokenom
-  i promenljivu \kol{HF_SPACE_ID} sa imenom Space-a (npr.\ \kol{korisnik/freq-model}).
-\item Spojiti granu \kol{deploy} u \kol{main} i poslati je na GitHub. Posao \kol{deploy}
-  zatim objavljuje sajt.
+\item \kol{runtime: docker} i \kol{plan: free}: slika iz Dockerfile-a, besplatan plan
+  (512\,MB memorije, 0{,}1 procesora). Servisu je to dovoljno, jer modeli zajedno imaju
+  oko 410\,KB.
+\item \kol{region: frankfurt}: server najbliži Srbiji. Region se ne može promeniti posle
+  pravljenja servisa.
+\item \kol{autoDeployTrigger: checksPass}: Render objavi commit na grani \kol{main} tek
+  kada sve GitHub provere (poslovi iz \kol{ci.yml}) uspeju. Ako nijedna provera ne postoji
+  ili neka padne, objavljivanja nema. Tako važi isto pravilo kao ranije: na sajt ne može
+  stići verzija koja ruši testove.
+\item \kol{healthCheckPath: /health}: Render ne koristi \kol{HEALTHCHECK} iz Dockerfile-a, već
+  sam poziva ovu adresu.
+\item \kol{PORT = 7860}: isti port kao lokalno.
 \end{enumerate}
 
-O zahtevu ,,sajt radi stalno'': besplatan Space se uspava posle oko 48 sati bez posetilaca.
-Prva sledeća poseta ga budi, što traje oko pola minuta do minut. Za sajt u biografiji to je
-prihvatljivo; stalno budan server se plaća.
+U GitHub-u ne treba nijedna tajna, jer Render sam čita repozitorijum.
+
+Koraci koje autor radi sam, jer zahtevaju nalog:
+\begin{enumerate}
+\item Spojiti granu \kol{deploy} u \kol{main} i poslati je na GitHub. Render čita
+  \kol{render.yaml} sa grane \kol{main}, pa ovaj korak ide prvi.
+\item Napraviti nalog na Renderu (prijava preko GitHub-a) i dati mu pristup repozitorijumu.
+\item Izabrati \emph{New, Blueprint} i repozitorijum. Render pročita \kol{render.yaml} i
+  napravi servis. Ako Blueprint ne dozvoli besplatan plan, servis se pravi ručno
+  (\emph{New, Web Service}) sa istim podešavanjima.
+\end{enumerate}
+
+O zahtevu ,,sajt radi stalno'': besplatan servis se uspava posle 15 minuta bez posetilaca.
+Prva sledeća poseta ga budi, što traje oko jedan minut \cite{renderfree}. Za sajt u biografiji
+to je prihvatljivo, uz napomenu u \kol{README.md}; stalno budan server se plaća.
 
 % =================================================================== GLAVA 8
 \chapter{Ograničenja i sledeći koraci}
@@ -721,7 +752,7 @@ prihvatljivo; stalno budan server se plaća.
 \begin{enumerate}
 \item Posle spajanja u \kol{main}, pokrenuti \kol{train.py} još jednom, da bi
   \kol{metadata.json} beležio commit sa konačnim kodom treninga.
-\item Dodati u \kol{README.md} adresu Space-a i sliku stranice.
+\item Dodati u \kol{README.md} adresu servisa na Renderu i sliku stranice.
 \item Ako autori skupa objasne obrazac u podacima, ponovo trenirati modele na većem skupu.
   Arhitektura ostaje ista: menjaju se samo artefakti.
 \end{enumerate}
@@ -730,7 +761,7 @@ Predlog stavke za biografiju:
 
 \begin{izlaz}[basicstyle=\scriptsize\ttfamily]
 Deployed Poisson GLM and XGBoost claim-frequency models as a FastAPI service in
-Docker on Hugging Face Spaces, with CI, input validation and train/serve parity tests.
+Docker on Render, with CI, input validation and train/serve parity tests.
 \end{izlaz}
 
 % =================================================================== DODATAK
@@ -782,11 +813,13 @@ i najmanjoj, promeni koda.
 \item[] \textbf{Uz glavu 7 (automatizacija i objavljivanje)}
 \bibitem{ghactions} GitHub Actions, \textit{Quickstart} i \textit{Building and testing Python}.
   \url{https://docs.github.com/en/actions}
-\bibitem{hfdocker} Hugging Face, \textit{Docker Spaces}.
-  \url{https://huggingface.co/docs/hub/spaces-sdks-docker}
-\bibitem{hfconfig} Hugging Face, \textit{Spaces Configuration Reference} i
-  \textit{Managing Spaces with GitHub Actions}.
-  \url{https://huggingface.co/docs/hub/spaces-config-reference}
+\bibitem{hfpaid} Hugging Face Forums, \textit{Docker SDK now marked as ,,Paid'' when creating
+  a new Space?} (jul 2026).
+  \url{https://discuss.huggingface.co/t/docker-sdk-now-marked-as-paid-when-creating-a-new-space/177580}
+\bibitem{renderfree} Render, \textit{Deploy for Free}. \url{https://render.com/docs/free}
+\bibitem{renderdocker} Render, \textit{Docker on Render}. \url{https://render.com/docs/docker}
+\bibitem{renderblueprint} Render, \textit{Blueprint YAML Reference} i \textit{Deploying on
+  Render}. \url{https://render.com/docs/blueprint-spec}
 \bibitem{twelve} A.~Wiggins, \textit{The Twelve-Factor App}. \url{https://12factor.net}
 \bibitem{xgbio} XGBoost, \textit{Introduction to Model IO}.
   \url{https://xgboost.readthedocs.io/en/stable/tutorials/saving_model.html}

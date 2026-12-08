@@ -1,7 +1,6 @@
-# Test -> build the Docker image -> deploy to Hugging Face Spaces.
-# Deploy runs only on a push to main, after both other jobs pass, and only
-# when the repository variable HF_SPACE_ID (e.g. "user/freq-model") is set.
-# It needs the secret HF_TOKEN (a Hugging Face token with write access).
+# Test and build the Docker image on every push and pull request.
+# Deploy is not a job here: Render (render.yaml) deploys a commit on main
+# only after these checks pass.
 
 name: ci
 
@@ -37,37 +36,3 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:7860/health && break; sleep 1; done
           curl -sf http://127.0.0.1:7860/api/meta > /dev/null
           docker logs app
-
-  deploy:
-    needs: [test, docker]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.HF_SPACE_ID != ''
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.14"
-      - run: pip install huggingface_hub
-      - name: Collect the files of the Space
-        run: |
-          mkdir _space
-          cp -r Dockerfile .dockerignore requirements-api.txt src app artifacts _space/
-          cp space/README.md _space/README.md
-          find _space -name __pycache__ -prune -exec rm -rf {} +
-      - name: Upload to Hugging Face
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
-        run: |
-          python - <<'PY'
-          import os
-          from huggingface_hub import HfApi
-
-          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
-              folder_path="_space",
-              repo_id=os.environ["HF_SPACE_ID"],
-              repo_type="space",
-              commit_message=f"Deploy {os.environ['GITHUB_SHA'][:7]}",
-              delete_patterns="*",  # remove files that are no longer in the project
-          )
-          PY

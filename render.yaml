@@ -1,0 +1,15 @@
+# Render Blueprint: the web service that runs the Docker image.
+# Render builds the Dockerfile from the repository root (it respects .dockerignore).
+# It deploys a commit on main only after all GitHub checks (ci.yml) pass.
+services:
+  - type: web
+    name: freq-model
+    runtime: docker
+    plan: free              # 512 MB RAM, 0.1 CPU; sleeps after 15 min without traffic
+    region: frankfurt       # cannot be changed after the service is created
+    branch: main
+    autoDeployTrigger: checksPass
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "7860"
