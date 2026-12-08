@@ -3,8 +3,9 @@
 
 Claim frequency-severity modelling on motor insurance data: Poisson/NB/Gamma/Tweedie GLMs vs. XGBoost, served with FastAPI and Docker.
 
-**Live demo:** _Render link (added after the first deploy)_. The free service sleeps after
-15 minutes without visitors, so the first request can take about a minute.
+**Live demo:** https://freq-model.onrender.com (API docs: https://freq-model.onrender.com/docs).
+The free service sleeps after 15 minutes without visitors, so the first request can take
+up to a minute.
 
 > **Note on the data.** The deployed models use a much smaller subset of the dataset
 > (7,038 one-year policies) because of an unusual pattern in the claim counts.

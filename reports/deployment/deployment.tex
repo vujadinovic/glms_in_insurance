@@ -722,6 +722,20 @@ Koraci koje autor radi sam, jer zahtevaju nalog:
   (\emph{New, Web Service}) sa istim podešavanjima.
 \end{enumerate}
 
+Blueprint je 8.\ decembra 2026.\ napravio servis sa besplatnim planom bez problema. Sajt radi
+na adresi \url{https://freq-model.onrender.com}, a dokumentacija API-ja na
+\url{https://freq-model.onrender.com/docs}. Provera sajta posle objavljivanja:
+
+\begin{izlaz}[basicstyle=\scriptsize\ttfamily]
+/health        -> {"status":"ok","model_created_at":"2026-12-08T13:51:14+00:00","git_commit":"2a9b126"}
+               (first request to a sleeping service: 22 s)
+/, /docs, /api/meta        -> HTTP 200
+/api/predict (primer iz README.md) -> glm 0.5206, xgb 0.5610, xgb_vs_glm 0.0776
+/api/predict, bad input           -> HTTP 422
+\end{izlaz}
+
+Predviđanja su ista kao u lokalnom kontejneru (glava~6).
+
 O zahtevu ,,sajt radi stalno'': besplatan servis se uspava posle 15 minuta bez posetilaca.
 Prva sledeća poseta ga budi, što traje oko jedan minut \cite{renderfree}. Za sajt u biografiji
 to je prihvatljivo, uz napomenu u \kol{README.md}; stalno budan server se plaća.
@@ -752,7 +766,7 @@ to je prihvatljivo, uz napomenu u \kol{README.md}; stalno budan server se plaća
 \begin{enumerate}
 \item Posle spajanja u \kol{main}, pokrenuti \kol{train.py} još jednom, da bi
   \kol{metadata.json} beležio commit sa konačnim kodom treninga.
-\item Dodati u \kol{README.md} adresu servisa na Renderu i sliku stranice.
+\item Dodati u \kol{README.md} sliku stranice.
 \item Ako autori skupa objasne obrazac u podacima, ponovo trenirati modele na većem skupu.
   Arhitektura ostaje ista: menjaju se samo artefakti.
 \end{enumerate}
