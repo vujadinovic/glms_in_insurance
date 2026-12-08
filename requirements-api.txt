@@ -1,0 +1,10 @@
+# Runtime packages of the API (Docker image). Versions are the same as the
+# training environment, so the saved models load the same way.
+# Notebooks and training use requirements.txt.
+fastapi==0.162.2
+uvicorn==0.54.0
+pydantic==2.14.3
+numpy==2.5.4
+pandas==3.1.1
+# CPU-only build of XGBoost 3.4.1: no CUDA libraries, a much smaller image.
+xgboost-cpu==3.4.1

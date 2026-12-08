@@ -13,6 +13,8 @@ data/processed/*
 !data/processed/.gitkeep
 artifacts/*
 !artifacts/.gitkeep
+# Exported models are small and the Docker image needs them.
+!artifacts/*.json
 
 inspo.png
 

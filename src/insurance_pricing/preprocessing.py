@@ -72,6 +72,48 @@ class GLMPreprocessor:
     def fit_transform(self, df: pd.DataFrame) -> pd.DataFrame:
         return self.fit(df).transform(df)
 
+    def to_dict(self) -> dict:
+        """Fitted state as plain JSON types. Outer bin edges (-inf, inf) are not stored."""
+        if not self.feature_names_:
+            raise RuntimeError("GLMPreprocessor is not fitted")
+        return {
+            "binned_features": self.binned_features,
+            "categorical_features": self.categorical_features,
+            "linear_features": self.linear_features,
+            "n_bins": self.n_bins,
+            "inner_bin_edges": {
+                col: [float(e) for e in edges[1:-1]] for col, edges in self.bin_edges_.items()
+            },
+            "levels": self.levels_,
+            "reference_levels": self.reference_levels_,
+            "linear_means": self.linear_means_,
+            "feature_names": self.feature_names_,
+        }
+
+    @classmethod
+    def from_dict(cls, state: dict) -> "GLMPreprocessor":
+        prep = cls(
+            state["binned_features"],
+            state["categorical_features"],
+            state["n_bins"],
+            state["linear_features"],
+        )
+        prep.bin_edges_ = {
+            col: np.array([-np.inf, *inner, np.inf]) for col, inner in state["inner_bin_edges"].items()
+        }
+        prep.levels_ = {col: list(lvls) for col, lvls in state["levels"].items()}
+        prep.reference_levels_ = dict(state["reference_levels"])
+        prep.linear_means_ = {col: float(m) for col, m in state["linear_means"].items()}
+        prep.feature_names_ = list(state["feature_names"])
+        return prep
+
+    def level_of(self, df: pd.DataFrame) -> pd.DataFrame:
+        """The GLM level (bin label or category) of every feature, after unseen-level mapping."""
+        levels_df = self._to_levels(df)
+        return pd.DataFrame(
+            {col: self._map_unseen(col, levels_df[col]) for col in self.features}, index=df.index
+        )
+
     def _quantile_edges(self, values: pd.Series) -> np.ndarray:
         probs = np.linspace(0.0, 1.0, self.n_bins + 1)
         edges = np.unique(np.quantile(values.dropna().to_numpy(dtype=float), probs))

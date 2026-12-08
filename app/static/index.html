@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <title>Claim frequency: GLM vs XGBoost</title>
+  <meta name="description" content="Compare the expected yearly claim frequency of a motor insurance policy from a Poisson GLM and an XGBoost model.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="/">freq.model</a>
+      <nav class="links">
+        <a class="pill" href="/docs">API docs</a>
+        <a class="pill" href="https://github.com/vujadinovic/glms_in_insurance" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <aside class="notice" role="note">
+      <strong>Note on the data.</strong>
+      These models are trained on a much smaller subset of the dataset
+      (<span data-meta="rows">about 7,000</span> one-year policies) because of an unusual
+      pattern in the claim counts. I am in contact with the authors of the dataset about it.
+      The predictions are a demo, not a real tariff.
+    </aside>
+
+    <section class="intro">
+      <h1>Claim frequency: <span class="accent">GLM</span> vs XGBoost</h1>
+      <p class="lead">
+        Enter a policyholder and compare the expected number of claims in one policy year
+        from a Poisson GLM and an XGBoost model (Poisson objective), trained on Spanish motor
+        insurance data (Segura-Gisbert, Lledó &amp; Pavía, 2024).
+      </p>
+    </section>
+
+    <main class="grid">
+      <form id="policy-form" class="card form-card" novalidate>
+        <div id="main-fields" class="field-grid"></div>
+        <details class="more">
+          <summary>More vehicle details <span class="muted">(used by XGBoost only)</span></summary>
+          <div id="extra" class="field-grid"></div>
+        </details>
+        <button type="submit" class="predict">Predict</button>
+      </form>
+
+      <section class="results" aria-live="polite">
+        <article class="card result glm">
+          <h2>Poisson GLM</h2>
+          <p class="value" id="glm-value">–</p>
+          <p class="sub" id="glm-sub">&nbsp;</p>
+        </article>
+        <article class="card result xgb">
+          <h2>XGBoost</h2>
+          <p class="value" id="xgb-value">–</p>
+          <p class="sub" id="xgb-sub">&nbsp;</p>
+        </article>
+        <p class="diff">XGBoost vs GLM: <strong id="diff">–</strong></p>
+        <ul id="warnings" class="warnings"></ul>
+        <p id="status" class="status"></p>
+      </section>
+    </main>
+
+    <section class="explain">
+      <h2>Why this number?</h2>
+      <p class="muted">
+        Both models are multiplicative: frequency = base × factor₁ × factor₂ × …
+        For the GLM the factors are exp(β) of the policy's levels. For XGBoost they are
+        exp(SHAP value); only the six largest are shown.
+      </p>
+      <div class="explain-grid">
+        <div class="card factors"><h3>Poisson GLM</h3><ul id="glm-factors"></ul></div>
+        <div class="card factors"><h3>XGBoost</h3><ul id="xgb-factors"></ul></div>
+      </div>
+    </section>
+
+    <section class="facts">
+      <h2>About the models</h2>
+      <table class="metrics">
+        <thead>
+          <tr><th></th><th>Poisson GLM</th><th>XGBoost</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Mean Poisson deviance on test (lower is better)</td><td id="glm-dev">–</td><td id="xgb-dev">–</td></tr>
+          <tr><td>Gini on test (higher is better)</td><td id="glm-gini">–</td><td id="xgb-gini">–</td></tr>
+        </tbody>
+      </table>
+      <p class="muted small" id="facts-text">
+        The two models are equal within bootstrap uncertainty on the test set.
+      </p>
+    </section>
+
+    <footer class="footer">
+      Stefan Vujadinović · FastAPI + Docker
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

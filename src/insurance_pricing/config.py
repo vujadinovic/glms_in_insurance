@@ -151,3 +151,79 @@ XGB_CATEGORICAL_FEATURES = [
     "Type_risk",
     "Type_fuel",
 ]
+# --- Deployment (train.py, predict.py, app/) ---------------------------------
+
+# Setting and number of rounds chosen by 5-fold CV in notebook 05.
+XGB_PARAMS = {
+    "objective": "count:poisson",
+    "tree_method": "hist",
+    "eta": 0.05,
+    "max_depth": 4,
+    "min_child_weight": 1.0,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "seed": SEED,
+}
+XGB_N_ROUNDS = 186
+
+GLM_ARTIFACT = ARTIFACTS_DIR / "glm.json"
+XGB_ARTIFACT = ARTIFACTS_DIR / "xgb_model.json"
+METADATA_ARTIFACT = ARTIFACTS_DIR / "metadata.json"
+PARITY_ARTIFACT = ARTIFACTS_DIR / "parity_cases.json"
+
+# The site predicts the claim frequency for one full policy year.
+PREDICTION_EXPOSURE = 1.0
+# start_month is a control for late claim reports. Month 0 (December 2017) had
+# the longest time to report claims, so it is the most complete month.
+PREDICTION_START_MONTH = 0
+
+# Raw dataset columns that a policy needs (before the models pick their own).
+POLICY_COLUMNS = [
+    DRIVER_AGE_COL,
+    LICENCE_YEARS_COL,
+    VEHICLE_AGE_COL,
+    "Power",
+    "Weight",
+    "Value_vehicle",
+    "Cylinder_capacity",
+    "N_doors",
+    "Length",
+    "Type_risk",
+    "Area",
+    "Second_driver",
+    "Type_fuel",
+    "Payment",
+    "Distribution_channel",
+]
+POLICY_INT_COLUMNS = ["Type_risk", "Area", "Second_driver", "Payment", "Distribution_channel", "N_doors"]
+POLICY_STR_COLUMNS = ["Type_fuel"]
+
+# Codes from Segura-Gisbert, Lledo and Pavia (2024), the paper of the dataset.
+CATEGORY_CODES = {
+    "Type_risk": {"motorbike": 1, "van": 2, "passenger_car": 3},
+    "Area": {"rural": 0, "urban": 1},
+    "Second_driver": {"no": 0, "yes": 1},
+    "Type_fuel": {"petrol": "P", "diesel": "D", "unknown": None},
+    "Payment": {"annual": 0, "half_yearly": 1},
+    "Distribution_channel": {"agent": 0, "broker": 1},
+}
+
+FEATURE_LABELS = {
+    DRIVER_AGE_COL: "Driver age",
+    LICENCE_YEARS_COL: "Licence years",
+    VEHICLE_AGE_COL: "Vehicle age",
+    "Power": "Power",
+    "Weight": "Weight",
+    "Value_vehicle": "Vehicle value",
+    "Cylinder_capacity": "Cylinder capacity",
+    "N_doors": "Doors",
+    "Length": "Length",
+    "Type_risk": "Vehicle type",
+    "Area": "Area",
+    "Second_driver": "Second driver",
+    "Type_fuel": "Fuel",
+    "Payment": "Payment",
+    "Distribution_channel": "Channel",
+    START_MONTH_COL: "Start month",
+}

@@ -1,0 +1,819 @@
+% !TEX program = xelatex
+\documentclass[a4paper,10pt,twoside,openany]{book}
+
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage[script=latin]{serbian}
+\setotherlanguage{english}
+
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{indentfirst}
+\usepackage{etoolbox}
+\usepackage[colorlinks=true,linkcolor=linkblue,urlcolor=linkblue,citecolor=linkblue]{hyperref}
+
+\definecolor{linkblue}{RGB}{20,20,200}
+\definecolor{kodpozadina}{RGB}{255,247,200}
+\definecolor{kodokvir}{RGB}{226,206,120}
+\definecolor{izlazpozadina}{RGB}{228,224,186}
+\definecolor{izlazokvir}{RGB}{176,170,120}
+\definecolor{senka}{RGB}{170,170,170}
+\definecolor{zadpozadina}{RGB}{236,236,236}
+\definecolor{kljucna}{RGB}{170,0,90}
+\definecolor{niska}{RGB}{190,30,30}
+\definecolor{komentar}{RGB}{40,120,120}
+
+\lstdefinestyle{kod}{
+  language=Python,
+  basicstyle=\small\ttfamily,
+  backgroundcolor=\color{kodpozadina},
+  frame=shadowbox,
+  rulecolor=\color{kodokvir},
+  rulesepcolor=\color{senka},
+  framesep=6pt,
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=6pt, belowskip=10pt,
+  keywordstyle=\color{kljucna},
+  morekeywords={True,False,None},
+  stringstyle=\color{niska},
+  commentstyle=\color{komentar},
+  showstringspaces=false,
+  tabsize=4,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+}
+\lstdefinestyle{izlaz}{
+  language={},
+  keywordstyle={},
+  stringstyle={},
+  basicstyle=\footnotesize\ttfamily,
+  backgroundcolor=\color{izlazpozadina},
+  frame=shadowbox,
+  rulecolor=\color{izlazokvir},
+  rulesepcolor=\color{senka},
+  framesep=6pt,
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=4pt, belowskip=10pt,
+  columns=fixed,
+  keepspaces=true,
+}
+\lstnewenvironment{izlaz}[1][]{\lstset{style=izlaz,#1}}{}
+\lstset{style=kod}
+% \kod[jezik]{fajl}{prva linija}{poslednja linija}: listing iz fajla projekta.
+\newcommand{\kod}[4][Python]{\lstinputlisting[style=kod,language=#1,firstline=#3,lastline=#4]{#2}}
+
+\newcounter{program}[chapter]
+\renewcommand{\theprogram}{\thechapter.\arabic{program}}
+\newcommand{\program}{\refstepcounter{program}\par\medskip\noindent\textbf{Program \theprogram.}\par\nopagebreak}
+
+\newcounter{zadatak}[chapter]
+\renewcommand{\thezadatak}{\thechapter.\arabic{zadatak}}
+\newsavebox{\zadbox}
+\newenvironment{zadatak}[1]{%
+  \refstepcounter{zadatak}\label{zad:#1}\def\zadkljuc{#1}%
+  \par\medskip\noindent
+  \begin{lrbox}{\zadbox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}%
+  \setlength{\parindent}{1.5em}%
+  \noindent\textbf{Zadatak \thezadatak.}\ \itshape\ignorespaces}%
+  {\hfill\hyperref[res:\zadkljuc]{\color{linkblue}$\surd$}\end{minipage}\end{lrbox}%
+  \colorbox{zadpozadina}{\usebox{\zadbox}}\par\smallskip}
+\newcommand{\resenje}[1]{\par\medskip\noindent\textbf{Rešenje zadatka \ref{zad:#1}.}\label{res:#1}\ }
+
+\titleformat{\chapter}[display]
+  {\normalfont\centering}
+  {\Large\scshape\chaptertitlename\ \thechapter}
+  {2ex}
+  {\titlerule[0.6pt]\vspace{1.4ex}\huge\scshape}[{\vspace{1.0ex}\titlerule[0.6pt]}]
+\titlespacing*{\chapter}{0pt}{40pt}{40pt}
+
+\newcommand{\podvucenaSekcija}[1]{\underline{\thesection\quad #1}}
+\titleformat{\section}{\normalfont\large\bfseries\itshape}{}{0pt}{\podvucenaSekcija}
+\titlespacing*{\section}{0pt}{3.0ex plus 1ex}{1.6ex}
+\titleformat{\subsection}[runin]{\normalfont\bfseries}{}{0pt}{}[.]
+\titlespacing*{\subsection}{0pt}{1.6ex plus .5ex}{0.8em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\quad #1}{\thechapter.\quad #1}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\quad #1}}
+\fancyhead[LO]{\bfseries\itshape\thepage}
+\fancyhead[RO]{\bfseries\itshape\leftmark}
+\fancyhead[LE]{\bfseries\itshape\rightmark}
+\fancyhead[RE]{\bfseries\itshape\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\setlength{\parindent}{1.5em}
+\setlength{\emergencystretch}{6em}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\eng}[1]{(engl.~\textit{#1})}
+\newcommand{\kol}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+\renewcommand{\chaptername}{Glava}
+\renewcommand{\appendixname}{Dodatak}
+\renewcommand{\contentsname}{Sadržaj}
+\renewcommand{\bibname}{Literatura}
+
+\frontmatter
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+{\large Radna beleška}\par
+\vspace{6.5cm}
+{\LARGE OD MODELA DO SAJTA}\par\vspace{2mm}
+{\large\bfseries Postavljanje modela frekvencije šteta na veb:\\
+FastAPI, Docker i Hugging Face Spaces}\par
+\vfill
+{\bfseries 7. decembar 2026.}\par
+\vspace{1cm}
+\end{titlepage}
+
+\thispagestyle{empty}
+\noindent Beleška opisuje kako su dva modela frekvencije šteta iz projekta (Poissonov GLM i
+XGBoost, opcija~A) pretvoreni u javni sajt. Posetilac sajta unese podatke o polisi i dobije
+očekivani broj šteta u jednoj godini osiguranja iz oba modela. Svaki deo sistema je objašnjen
+zajedno sa kodom koji ga ostvaruje. Kod u okvirima ,,Program'' preuzet je direktno iz fajlova
+projekta, pa se beleška i kod ne mogu razići.\par\medskip
+\noindent Beleška ima i drugi cilj: da posluži kao udžbenik za alate koje inženjer mašinskog
+učenja svakodnevno koristi. Na kraju je spisak literature, poređan redosledom kojim ga treba
+čitati.\par\vfill
+\noindent\small Verzije: Python 3.14.10, FastAPI 0.162.2, Pydantic 2.14.3, pandas 3.1.1,
+NumPy 2.5.4, XGBoost 3.4.1, Docker 29.10.1. Beleška je složena sistemom XeLaTeX.
+\clearpage
+
+\tableofcontents
+
+\mainmatter
+
+% =================================================================== GLAVA 1
+\chapter{Cilj i arhitektura}
+
+\section{Šta pravimo}
+
+Do sada su modeli postojali samo u notebookovima. Notebook je dobar za istraživanje, ali ga
+niko spolja ne može koristiti: treba mu Python okruženje, podaci i neko ko zna redosled
+ćelija. \emph{Postavljanje modela} \eng{deployment} znači da model postane servis koji radi
+stalno i koji svako može da pozove. U ovom projektu servis ima dva lica:
+
+\begin{enumerate}
+\item \emph{veb stranicu}, na kojoj posetilac pomera klizače i bira vrednosti iz padajućih
+  listi, a desno odmah vidi predviđanja oba modela;
+\item \emph{API} \eng{application programming interface}, tj.\ adresu na koju drugi program
+  šalje podatke o polisi u formatu JSON i dobija predviđanje, takođe u formatu JSON.
+\end{enumerate}
+
+Stranica je samo jedan klijent API-ja: ona ne računa ništa sama, već šalje isti zahtev koji
+bi poslao i bilo koji drugi program. Zahtevi su postavljeni na početku rada:
+
+\begin{itemize}
+\item sajt radi stalno i može da se navede u biografiji (CV);
+\item izgled prati sliku \kol{inspo.png};
+\item na vrhu sajta stoji napomena da su modeli učeni na mnogo manjem skupu podataka zbog
+  neobičnog obrasca u podacima i da su autori skupa kontaktirani;
+\item koriste se FastAPI i Docker, jer je cilj i učenje ovih alata.
+\end{itemize}
+
+Tri odluke su donete pre početka rada: sajt je na engleskom jeziku; modeli koje sajt koristi
+fitovani su na celom skupu (train i test zajedno); kod piše asistent, a autor ga čita, pokreće
+i uči iz njega.
+
+\section{Arhitektura}
+
+Sistem ima dve odvojene faze. \emph{Trening} se izvršava jednom, lokalno, na računaru koji
+ima podatke. On pravi \emph{artefakte}: male fajlove u kojima su zapisani naučeni modeli.
+\emph{Serviranje} \eng{serving} se izvršava stalno, na serveru. Server čita samo artefakte;
+podaci nikada ne napuštaju lokalni računar.
+
+\begin{izlaz}
+ browser -- GET  /              -> app/static/index.html (+ styles.css, app.js)
+         -- GET  /api/meta      -> opsezi polja, podrazumevane vrednosti, metrike
+         -- POST /api/predict   -> frekvencija oba modela + faktori
+         -- GET  /health, /docs
+                    |
+            FastAPI (app/main.py)  <- Pydantic validacija (app/schemas.py)
+                    |  ucitava modele jednom, pri pokretanju
+            FrequencyPredictor (src/insurance_pricing/predict.py)
+                    |
+            artifacts/  glm.json, xgb_model.json, metadata.json
+                    ^
+            python -m insurance_pricing.train   (lokalno, iz parquet fajla)
+\end{izlaz}
+
+Zahtev posetioca prolazi ovaj put:
+
+\begin{enumerate}
+\item Pregledač učita stranicu i pošalje \kol{GET /api/meta}. Odgovor sadrži opsege i
+  podrazumevane vrednosti svih polja, pa se forma pravi od podataka, a ne ručno.
+\item Kada posetilac promeni neko polje, stranica pošalje \kol{POST /api/predict} sa
+  podacima o polisi.
+\item FastAPI proveri podatke prema šemi \kol{PolicyIn}. Ako podaci nisu ispravni, odgovor
+  je greška 422 sa objašnjenjem, a model se ne poziva.
+\item Ispravni podaci idu u \kol{FrequencyPredictor}, koji ih pretvori u oblik koji modeli
+  očekuju i izračuna predviđanja.
+\item Odgovor u formatu JSON ide nazad, a stranica popuni kartice sa rezultatima.
+\end{enumerate}
+
+\section{Mapa fajlova}
+
+\begin{center}
+\begin{tabular}{>{\ttfamily}l p{0.52\linewidth}}
+\toprule
+\normalfont Fajl & Uloga \\
+\midrule
+src/insurance\_pricing/train.py & fituje modele i piše artefakte \\
+src/insurance\_pricing/predict.py & učitava artefakte i računa predviđanja \\
+src/insurance\_pricing/preprocessing.py & dobio \kol{to_dict} i \kol{from_dict} \\
+src/insurance\_pricing/config.py & dobio podešavanja za postavljanje \\
+app/schemas.py & šeme ulaza i izlaza (Pydantic) \\
+app/main.py & FastAPI aplikacija \\
+app/static/ & veb stranica (HTML, CSS, JavaScript) \\
+artifacts/*.json & naučeni modeli i metapodaci \\
+tests/test\_predict.py & test pariteta treninga i serviranja \\
+tests/test\_api.py & testovi API-ja \\
+requirements-api.txt & paketi potrebni serveru, sa tačnim verzijama \\
+Dockerfile, .dockerignore & recept za Docker sliku \\
+.github/workflows/ci.yml & testovi, izgradnja slike i postavljanje \\
+space/README.md & opis Hugging Face Space-a \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =================================================================== GLAVA 2
+\chapter{Od notebooka do artefakata}
+
+\section{Zašto su trening i serviranje odvojeni}
+
+Server bi mogao da pri svakom pokretanju sam učita podatke i fituje modele. To se ne radi iz
+tri razloga. Prvo, server tada mora da ima podatke, a podaci ne treba da budu javni. Drugo,
+fitovanje traje, pa bi svako pokretanje servera kasnilo. Treće, i najvažnije, model na
+serveru treba da bude \emph{tačno onaj} model koji je proveren. Ako se fituje ponovo, svaka
+promena biblioteke ili podataka može neprimetno da promeni model. Zato se model fituje
+jednom, zapisuje se u fajl, i server samo čita taj fajl.
+
+\section{Program \texttt{train.py}}
+
+Program se pokreće komandom \kol{python -m insurance_pricing.train} iz korena projekta i radi
+tri koraka.
+
+\begin{enumerate}
+\item Učita obrađene podatke opcije A, dodeli podelu na train i test istim postupkom kao
+  notebook~06 i izbaci \kol{Type_risk} 4. Redosled je važan: podela se pravi pre izbacivanja,
+  da bi bila ista kao u notebookovima.
+\item Fituje oba modela na train delu i meri ih na test delu. Ove metrike se upisuju u
+  \kol{metadata.json} i prikazuju na sajtu.
+\item Fituje oba modela ponovo, na \emph{svih} 7\,038 redova, sa istim podešavanjima. Ovi
+  modeli se zapisuju i njih koristi sajt.
+\end{enumerate}
+
+\program\label{pr:testmetrics}
+\kod{../../src/insurance_pricing/train.py}{67}{84}
+
+Treći korak zaslužuje objašnjenje. Test skup služi da se proceni koliko je model dobar na
+podacima koje nije video. Kada je procena završena, test skup više nema tu ulogu, a podaci u
+njemu i dalje nose informaciju. Ponovno fitovanje na svim podacima je zato uobičajeno u
+praksi. Cena je da metrike na sajtu tačno važe za model fitovan na 80\,\% podataka, a ne za
+model na sajtu; model na sajtu je, po pravilu, malo bolji. Stranica to i kaže. Za XGBoost
+je zadržan isti broj stabala (186) kao u notebooku~06, iako je skup sada oko 25\,\% veći. To
+je oprezan izbor: veći skup bi podneo i nešto više stabala, ali nismo želeli novu pretragu
+hiperparametara bez provere.
+
+\begin{izlaz}
+Fitting on train, measuring on test ...
+Fitting final models on all 7038 in-scope rows ...
+  test glm      mean deviance 1.2033  Gini 0.1954
+  test xgboost  mean deviance 1.1966  Gini 0.1942
+Artifacts written to .../artifacts
+\end{izlaz}
+
+Metrike su iste kao u notebooku~06, što je prva provera da \kol{train.py} ponavlja isti
+postupak.
+
+\section{GLM kao podaci}
+
+Model iz paketa \kol{statsmodels} može da se sačuva modulom \kol{pickle}, ali to nije dobar
+izbor. Pickle fajl se može učitati samo uz istu (ili veoma sličnu) verziju biblioteke, nije
+čitljiv, a učitavanje pickle fajla iz nepoznatog izvora je bezbednosni rizik jer može da
+izvrši proizvoljan kod. Osim toga, server bi morao da instalira \kol{statsmodels} i
+\kol{scipy} samo da bi izračunao jedan skalarni proizvod.
+
+Poissonov GLM je, posle fitovanja, samo formula
+\[
+  \mu = \exp\bigl(x^{\top}\beta\bigr)\cdot e ,
+\]
+gde je $x$ vektor nula i jedinica koji pravi \kol{GLMPreprocessor}, $\beta$ vektor
+koeficijenata, a $e$ izloženost. Da bi se formula ponovila, dovoljno je sačuvati dve stvari:
+stanje preprocesora (granice binova, nivoe, referentne nivoe, srednju vrednost za
+\kol{start_month}) i koeficijente. Obe su obični brojevi i niske, pa staju u JSON fajl od
+3\,KB.
+
+\program\label{pr:todict}
+\kod{../../src/insurance_pricing/preprocessing.py}{75}{108}
+
+Jedan detalj: krajnje granice binova su $-\infty$ i $+\infty$, a standard JSON ne poznaje
+beskonačnost. Zato se čuvaju samo unutrašnje granice, a \kol{from_dict} dodaje beskonačnosti
+pri učitavanju. Postojeća metoda \kol{transform} se ne menja, pa server pravi matricu $X$
+istim kodom kao notebook.
+
+\section{XGBoost i metapodaci}
+
+XGBoost ima sopstveni format zapisa u JSON-u (\kol{booster.save_model}), koji je stabilan
+između verzija biblioteke. Uz njega se mora sačuvati i redosled kategorija za
+\kol{Type_risk} i \kol{Type_fuel}: XGBoost interno pamti kategorije po rednom broju, pa bi
+drugačiji redosled pri serviranju tiho promenio predviđanja.
+
+Fajl \kol{metadata.json} je mala ,,kartica modela'' \eng{model card} \cite{mitchell}. U njemu
+su: vreme treninga, git commit, verzije paketa, veličina skupa, test metrike, podešavanja
+XGBoost-a i, za svako polje forme, minimum, 1.\ percentil, medijana, 99.\ percentil i
+maksimum. Stranica iz ovih brojeva pravi klizače, a server iz njih pravi upozorenja.
+
+Četvrti fajl, \kol{parity_cases.json}, opisan je u odeljku~\ref{sec:paritet}.
+
+% =================================================================== GLAVA 3
+\chapter{Predviđanje}
+
+\section{Od reči do kodova}
+
+Skup podataka koristi kodove: \kol{Type_risk} 3 je putnički automobil, \kol{Area} 0 je
+seoska oblast i slično. Kodovi su provereni u radu koji opisuje skup \cite{rad}. Javni API ne
+treba da traži od korisnika da zna kodove, pa koristi reči: \kol{"passenger_car"},
+\kol{"rural"}. Prevod je na jednom mestu, u rečniku \kol{config.CATEGORY_CODES}, a radi ga
+funkcija \kol{policy_to_row}.
+
+\program\label{pr:torow}
+\kod{../../src/insurance_pricing/predict.py}{39}{59}
+
+Funkcija \kol{to_frame} je jednako važna. Ona postavlja tipove kolona na iste tipove koje su
+imali podaci pri treningu. Na primer, \kol{Type_fuel} mora biti tekst sa vrednošću
+\kol{NaN} za nepoznato gorivo, jer preprocesor nepoznatu vrednost prevodi u nivo
+\kol{unknown}. Razlika u tipu kolone je čest i podmukao izvor grešaka: kod radi, ali daje
+drugačiji broj.
+
+\section{Izloženost i mesec početka}
+
+Model predviđa broj šteta za datu izloženost. Sajt odgovara na pitanje ,,koliko šteta u
+jednoj godini'', pa je izloženost uvek $e = 1$. Promenljiva \kol{start_month} nije faktor
+rizika, već kontrola za štete koje su nastale, ali još nisu bile prijavljene kada je baza
+izvučena \eng{IBNR}. Za predviđanje je izabran mesec 0 (decembar 2017.), jer su ugovori iz tog
+meseca imali najviše vremena da se štete prijave, pa je njihova frekvencija najpotpunija.
+Obe vrednosti su konstante u \kol{config.py}, a ne polja forme.
+
+\section{Zašto baš taj broj}
+
+Oba modela su multiplikativna. Za GLM važi
+\[
+  \mu = \underbrace{\exp\bigl(\beta_0 + \beta_{\text{sm}}\,(\text{sm} - \overline{\text{sm}})\bigr)}_{\text{osnova}}
+  \cdot \prod_{j} \exp(\beta_{j,\ell_j}),
+\]
+gde je $\ell_j$ nivo polise za promenljivu $j$, a $\exp(\beta_{j,\ell})=1$ za referentni nivo.
+Svaki činilac $\exp(\beta_{j,\ell_j})$ je \emph{relativnost}: koliko puta je frekvencija veća
+nego za referentni nivo, kada su ostale promenljive iste.
+
+Za XGBoost se koriste SHAP vrednosti \eng{SHapley Additive exPlanations}, koje XGBoost računa
+sam (\kol{pred_contribs=True}). Za model sa Poissonovom funkcijom gubitka SHAP vrednosti se
+sabiraju na logaritamskoj skali:
+\[
+  \log \mu = \phi_0 + \sum_j \phi_j, \qquad\text{pa}\qquad
+  \mu = e^{\phi_0}\cdot\prod_j e^{\phi_j}.
+\]
+Tako i XGBoost dobija ,,osnovu puta činioci''. Razlika je u značenju: GLM činilac zavisi samo
+od nivoa jedne promenljive, a SHAP činilac zavisi od cele polise, jer stabla hvataju
+interakcije. Zato stranica pokazuje sve GLM činioce, a za XGBoost samo šest najvećih.
+
+\program\label{pr:explain}
+\kod{../../src/insurance_pricing/predict.py}{138}{160}
+
+\section{Upozorenja}
+
+Šema API-ja odbija samo nemoguće vrednosti (vozač mlađi od 18 godina, snaga veća od 600 KS).
+Vrednosti koje su moguće, ali retke u podacima, prolaze. Za njih model
+\emph{ekstrapolira}: GLM produžava poslednji bin, a stablo XGBoost-a vraća vrednost
+poslednjeg lista. Rezultat nije pogrešan u tehničkom smislu, ali je manje pouzdan. Zato
+server proverava da li je svaka brojčana vrednost između 1.\ i 99.\ percentila podataka i,
+ako nije, dodaje upozorenje u odgovor.
+
+\begin{izlaz}
+Power 300 is outside the range of 98% of the training data (0 to 197).
+The prediction is an extrapolation.
+\end{izlaz}
+
+\section{Paritet treninga i serviranja}\label{sec:paritet}
+
+Najopasnija greška u postavljanju modela je ona koja ne izaziva grešku: server radi, vraća
+broj, ali taj broj nije broj koji bi dao model iz notebooka. Takva razlika se zove
+\emph{training-serving skew} \cite{breck,sculley}. Ovde postoji stvaran rizik, jer server ne
+koristi \kol{statsmodels}, već sopstvenu formulu, i jer sam pretvara podatke iz JSON-a u
+tabelu.
+
+Zaštita je jednostavna. Pri treningu, \kol{train.py} izabere 50 slučajnih redova i zapiše
+ih zajedno sa predviđanjima koja daju \kol{statsmodels} i XGBoost. Test zatim učita iste
+redove kroz kod servera i proveri da su predviđanja ista.
+
+\program\label{pr:parity}
+\kod{../../tests/test_predict.py}{50}{57}
+
+Tolerancija je relativna greška $10^{-6}$, a ne potpuna jednakost, jer se zbir u
+skalarnom proizvodu može izračunati drugim redosledom, što menja poslednje cifre broja u
+pokretnom zarezu. Ostali testovi u istom fajlu proveravaju da proizvod osnove i činilaca daje
+predviđanje, da sajt zaista koristi $e=1$ i mesec 0, da nepoznato gorivo i nepoznata dužina
+ne ruše model i da vrednost van opsega daje upozorenje.
+
+\begin{zadatak}{tolerancija}
+U testu pariteta relativna tolerancija je $10^{-6}$. Navedite jednu grešku u kodu servera koju
+bi ovaj test otkrio i jednu koju ne bi otkrio.
+\end{zadatak}
+
+% =================================================================== GLAVA 4
+\chapter{API: FastAPI i Pydantic}
+
+\section{Šta je FastAPI}
+
+FastAPI je biblioteka za pravljenje veb API-ja u Pythonu \cite{fastapi}. Funkcija postaje
+\emph{ruta} kada se iznad nje stavi dekorator, na primer \kol{@app.post("/api/predict")}.
+FastAPI tada sam: (1) čita telo zahteva, (2) proverava ga prema tipovima argumenata funkcije,
+(3) poziva funkciju, (4) pretvara rezultat u JSON i (5) od svega toga pravi dokumentaciju na
+adresi \kol{/docs}. Samu mrežnu komunikaciju ne radi FastAPI, već \emph{ASGI server}
+Uvicorn; FastAPI je aplikacija koju Uvicorn poziva za svaki zahtev.
+
+\section{Šema ulaza}
+
+Tipovi se opisuju klasama biblioteke Pydantic \cite{pydantic}. Svako polje ima tip i
+granice. \kol{Literal} dozvoljava samo navedene reči. Pravilo koje povezuje dva polja (staž
+vozača ne može biti veći od starosti umanjene za 18) piše se kao \kol{model_validator}.
+Podešavanje \kol{extra="forbid"} odbija nepoznata polja, pa greška u imenu polja ne prolazi
+tiho.
+
+\program\label{pr:schema}
+\kod{../../app/schemas.py}{32}{60}
+
+Kada podaci nisu ispravni, FastAPI vraća status 422 i tačno kaže šta nije u redu. Funkcija
+sa modelom se tada uopšte ne poziva:
+
+\begin{izlaz}[basicstyle=\scriptsize\ttfamily]
+{"detail":[{"type":"literal_error","loc":["body","vehicle_type"],
+  "msg":"Input should be 'motorbike', 'van' or 'passenger_car'","input":"tractor", ...}]}
+\end{izlaz}
+
+Razlika između statusa 422 i 500 je važna. Status 422 znači ,,klijent je poslao loše
+podatke'' i klijent može da ih ispravi. Status 500 znači ,,server ima grešku''. Bez šeme bi
+loš unos stigao do modela i izazvao grešku 500 ili, još gore, besmislen broj.
+
+\section{Aplikacija}
+
+\program\label{pr:main}
+\kod{../../app/main.py}{18}{65}
+
+Četiri stvari u programu~\ref{pr:main} treba zapamtiti.
+\begin{enumerate}
+\item \emph{Lifespan.} Modeli se učitavaju jednom, kada server počne da radi, i čuvaju se u
+  \kol{app.state}. Učitavanje pri svakom zahtevu bi bilo sporo.
+\item \emph{Podešavanje iz okruženja.} Putanja do artefakata čita se iz promenljive okruženja
+  \kol{ARTIFACTS_DIR}, a ima i podrazumevanu vrednost. Isti kod tako radi lokalno i u Docker
+  kontejneru. Ovo je jedan od principa ,,dvanaestofaktorske aplikacije'' \cite{twelve}.
+\item \emph{Obične funkcije.} Rute su napisane sa \kol{def}, a ne \kol{async def}. FastAPI
+  takve funkcije izvršava u posebnoj niti, pa računanje modela ne blokira ostale zahteve.
+\item \emph{Statični fajlovi na kraju.} Stranica se servira sa adrese \kol{/}. Ta putanja
+  odgovara svakoj adresi, pa se montira poslednja; rute API-ja, definisane pre nje, imaju
+  prednost.
+\end{enumerate}
+
+Ruta \kol{/health} vraća \kol{"ok"} i verziju modela. Nju koristi provera zdravlja u Docker
+kontejneru, a mogu je koristiti i spoljni nadzorni servisi.
+
+\section{Testovi API-ja}
+
+FastAPI ima \kol{TestClient}, koji šalje zahteve aplikaciji bez pokretanja pravog servera.
+Testovi u \kol{tests/test_api.py} proveravaju ispravan zahtev, četiri vrste lošeg zahteva
+(nepoznata vrsta vozila, vozač mlađi od 18, staž pre 18.\ godine, nepoznato polje), polje
+koje nedostaje, rutu \kol{/api/meta} i početnu stranicu. Ceo skup testova projekta:
+
+\begin{izlaz}
+31 passed in 1.44s
+\end{izlaz}
+
+\begin{zadatak}{batch}
+Dodajte rutu \kol{POST /api/predict/batch} koja prima listu polisa i vraća listu
+predviđanja. Kako bi izgledala šema ulaza i šta bi trebalo ograničiti?
+\end{zadatak}
+
+% =================================================================== GLAVA 5
+\chapter{Veb stranica}
+
+Stranica je napisana u čistom HTML-u, CSS-u i JavaScript-u, bez okvira kao što je React i
+bez koraka izgradnje. To je namerna odluka: fokus projekta je na pozadinskom delu, a stranica
+od tri fajla se lako čita i ne zahteva Node.js u Docker slici.
+
+Izgled prati \kol{inspo.png}: svetlosiva pozadina, bela kartica sa formom levo, ružičasta
+kartica za GLM i bela za XGBoost desno, plavi akcenat i font Inter. Iznad naslova je traka sa
+napomenom o podacima:
+
+\begin{izlaz}[basicstyle=\scriptsize\ttfamily]
+Note on the data. These models are trained on a much smaller subset of the dataset
+(7,038 one-year policies) because of an unusual pattern in the claim counts. I am in
+contact with the authors of the dataset about it. The predictions are a demo, not a
+real tariff.
+\end{izlaz}
+
+Broj 7\,038 se ne piše ručno: stranica ga čita iz \kol{/api/meta}. Na isti način dobija
+opsege klizača (od minimuma do maksimuma podataka) i podrazumevane vrednosti (medijane i
+najčešće kategorije). Ako se model ponovo trenira na drugim podacima, stranica se sama
+prilagođava.
+
+Ponašanje stranice:
+\begin{enumerate}
+\item Pri učitavanju pošalje \kol{GET /api/meta}, napravi formu i odmah zatraži predviđanje.
+\item Posle svake promene sačeka 250 ms i tek onda pošalje zahtev. Tako pomeranje klizača ne
+  šalje desetine zahteva u sekundi.
+\item Klizač za staž ima maksimum ,,starost minus 18'', pa forma ne može da pošalje
+  nedozvoljenu kombinaciju. Server to ipak proverava ponovo, jer API mogu zvati i drugi
+  klijenti.
+\item Polja koja koristi samo XGBoost (vrednost vozila, zapremina motora, broj vrata, dužina,
+  kanal prodaje) su u sklopivom delu ,,More vehicle details''.
+\item Ispod rezultata je deo ,,Why this number?'' sa činiocima iz glave~3, a zatim tabela sa
+  test metrikama.
+\end{enumerate}
+
+Pri proveri u pregledaču primećeno je da je stranica tamna. Uzrok nije bio u stranici, već u
+proširenju Dark Reader, koje boji svaku stranicu u tamno. Pošto stranica ima samo svetlu temu,
+dodata su dva taga: \kol{<meta name="color-scheme" content="only light">} i
+\kol{<meta name="darkreader-lock">}. Provereno je i da se na širini telefona (390 piksela)
+kolone slažu jedna ispod druge i da stranica nema horizontalno pomeranje.
+
+% =================================================================== GLAVA 6
+\chapter{Docker}
+
+\section{Osnovni pojmovi}
+
+Kod radi na računaru autora, ali server ima drugi operativni sistem, drugu verziju Pythona i
+druge pakete. Docker rešava taj problem tako što se sve što programu treba spakuje u jednu
+celinu \cite{dockerdocs}.
+
+\begin{itemize}
+\item \emph{Slika} \eng{image} je zapakovan sistem fajlova: osnovni Linux, Python, paketi,
+  kod i modeli. Slika se ne menja.
+\item \emph{Kontejner} \eng{container} je pokrenuta slika, tj.\ proces koji vidi samo fajlove
+  iz slike. Iz jedne slike može se pokrenuti više kontejnera.
+\item \emph{Dockerfile} je recept za sliku: niz koraka koji se izvršavaju redom.
+\item \emph{Sloj} \eng{layer} je rezultat jednog koraka. Docker pamti slojeve i pri sledećoj
+  izgradnji ponovo izvršava samo korake posle prvog koji se promenio.
+\end{itemize}
+
+Docker nije jedini alat za kontejnere. Fedora, na primer, dolazi sa programom Podman
+\cite{podman}, koji čita isti Dockerfile i ima iste komande (\kol{podman build},
+\kol{podman run}). Podman ne koristi pozadinski servis i podrazumevano radi bez
+administratorskih prava. Prva verzija slike u ovom projektu napravljena je Podmanom; posle je
+instaliran Docker i sve provere u ovoj glavi urađene su njime. Slika je ista, jer oba alata
+prave slike u standardnom formatu OCI \eng{Open Container Initiative}.
+
+\section{Dockerfile}
+
+\program\label{pr:docker}
+\kod[{}]{../../Dockerfile}{1}{41}
+
+Objašnjenje redom:
+\begin{enumerate}
+\item \kol{python:3.14-slim} je zvanična slika sa Pythonom na smanjenom Debianu. Verzija je
+  ista kao lokalno.
+\item XGBoost koristi biblioteku OpenMP (\kol{libgomp1}) za paralelno računanje, a slim slika
+  je nema. Bez ovog koraka uvoz paketa \kol{xgboost} pada.
+\item Kontejner ne radi kao administrator, već kao korisnik sa brojem 1000. To je dobra
+  bezbednosna praksa, a Hugging Face Spaces to i zahteva \cite{hfdocker}.
+\item Prvo se kopira samo \kol{requirements-api.txt} i instaliraju se paketi, pa tek onda
+  kod. Kod se menja često, a paketi retko; zahvaljujući ovom redosledu, promena koda ne
+  pokreće ponovnu instalaciju paketa (zadatak~\ref{zad:redosled}).
+\item \kol{PYTHONPATH} omogućava da se paket koristi iz \kol{src/} bez instalacije, pa
+  \kol{config.PROJECT_ROOT} pokazuje na \kol{/app}.
+\item \kol{HEALTHCHECK} na svakih 30 sekundi poziva \kol{/health}. Kontejner koji ne odgovara
+  dobija status \kol{unhealthy}.
+\item \kol{CMD} pokreće Uvicorn na portu 7860, koji Hugging Face Spaces očekuje.
+\end{enumerate}
+
+Fajl \kol{requirements-api.txt} sadrži samo pakete koje server koristi, sa tačnim
+verzijama. Umesto paketa \kol{xgboost} koristi se \kol{xgboost-cpu}: ista biblioteka, ali
+bez CUDA zavisnosti od oko 200\,MB, koje serveru bez grafičke kartice ne trebaju. Fajl
+\kol{.dockerignore} isključuje podatke, notebookove, izveštaje i PDF fajlove, pa u slici
+nema ničega što ne treba da bude javno.
+
+\section{Izgradnja i pokretanje}
+
+\begin{izlaz}
+docker build -t freq-model .
+docker run --rm -p 7860:7860 freq-model
+\end{izlaz}
+
+Opcija \kol{-t} daje slici ime, a tačka na kraju prve komande kaže da je Dockerfile u
+tekućem folderu. Opcija \kol{--rm} briše kontejner kada se zaustavi. Opcija
+\kol{-p 7860:7860} povezuje port 7860 računara sa portom 7860 kontejnera. Bez nje bi server
+radio, ali bi bio dostupan samo unutar kontejnera. Rezultat provere:
+
+\begin{izlaz}[basicstyle=\scriptsize\ttfamily]
+IMAGE               DISK USAGE   CONTENT SIZE
+freq-model:latest        630MB          145MB
+{"status":"ok","model_created_at":"2026-12-07T14:25:10+00:00","git_commit":"95ce07d"}
+glm 0.5206 xgb 0.561 diff 0.0776
+bad input -> HTTP 422
+home page -> HTTP 200
+uid=1000(user) gid=1000(user) groups=1000(user)
+healthy
+\end{izlaz}
+
+Predviđanja iz kontejnera su ista kao lokalno, a kontejner radi kao običan korisnik.
+Veličinu slike treba pažljivo čitati. Kolona \kol{CONTENT SIZE} (145\,MB) je komprimovana
+veličina, tj.\ ono što se preuzima sa interneta. Kolona \kol{DISK USAGE} (630\,MB) sabira tu
+komprimovanu kopiju i raspakovane slojeve (oko 485\,MB), jer Docker ih čuva obe. Najveći sloj
+je instalacija paketa (350\,MB, najviše NumPy, pandas, SciPy i XGBoost); kod i modeli zajedno
+imaju manje od 1\,MB. Komanda \kol{docker history freq-model} pokazuje veličinu svakog sloja.
+
+Dve razlike su uočene dok je slika građena Podmanom. Prvo, podrazumevani format slike kod
+Podmana (OCI) ne podržava \kol{HEALTHCHECK}, pa je bila potrebna opcija
+\kol{--format docker}. Drugo, kod Podmana bez administratorskih prava adresa
+\kol{localhost} može da se razreši u IPv6 adresu \kol{::1}, koja nije prosleđena u
+kontejner, pa je trebalo koristiti \kol{127.0.0.1}. Docker nema nijedan od ova dva
+problema.
+
+\begin{zadatak}{redosled}
+Šta bi se desilo sa vremenom izgradnje ako bi se u Dockerfile-u naredba
+\kol{COPY src/ src/} premestila ispred naredbe \kol{RUN pip install}?
+\end{zadatak}
+
+% =================================================================== GLAVA 7
+\chapter{Automatizacija i objavljivanje}
+
+\section{GitHub Actions}
+
+GitHub Actions \cite{ghactions} izvršava zadatke na serverima GitHub-a posle svakog
+\kol{git push}. Fajl \kol{.github/workflows/ci.yml} ima tri posla.
+
+\begin{enumerate}
+\item \kol{test}: instalira \emph{iste} pakete kao Docker slika, plus \kol{pytest} i
+  \kol{httpx}, i pokreće sve testove. Tako testovi proveravaju okruženje servera, a ne
+  okruženje notebooka. Ovo je provereno lokalno, u praznom virtuelnom okruženju: svih 31
+  testova prolazi bez paketa \kol{statsmodels}.
+\item \kol{docker}: izgradi sliku, pokrene je i proveri \kol{/health} i \kol{/api/meta}.
+\item \kol{deploy}: samo za \kol{push} na granu \kol{main}, i samo ako su prva dva posla
+  uspela. Sakupi fajlove potrebne Space-u i pošalje ih na Hugging Face.
+\end{enumerate}
+
+\program\label{pr:ci}
+\kod[{}]{../../.github/workflows/ci.yml}{14}{27}
+
+Pravilo ,,objavi samo ako testovi prođu'' je suština \emph{kontinuirane isporuke}
+\eng{continuous delivery}: na sajt ne može stići verzija koja ruši testove.
+
+\section{Hugging Face Spaces}
+
+Hugging Face Spaces je besplatan hosting za demonstracije modela \cite{hfdocker}. Space tipa
+,,Docker'' izgradi sliku iz Dockerfile-a i pokrene je. Podešavanja Space-a se pišu u zaglavlju
+fajla \kol{README.md} (\kol{sdk: docker}, \kol{app_port: 7860}) \cite{hfconfig}. Pošto
+projekat već ima svoj \kol{README.md}, Space dobija poseban fajl \kol{space/README.md}, koji
+posao \kol{deploy} kopira pod imenom \kol{README.md}.
+
+Koraci koje autor radi sam, jer zahtevaju nalog i tajni ključ:
+\begin{enumerate}
+\item Napraviti nalog na Hugging Face i novi Space: SDK \emph{Docker}, hardver
+  \emph{CPU basic} (besplatan).
+\item Napraviti pristupni token sa pravom pisanja (Settings, Access Tokens).
+\item Na GitHub-u, u podešavanjima repozitorijuma, dodati tajnu \kol{HF_TOKEN} sa tim tokenom
+  i promenljivu \kol{HF_SPACE_ID} sa imenom Space-a (npr.\ \kol{korisnik/freq-model}).
+\item Spojiti granu \kol{deploy} u \kol{main} i poslati je na GitHub. Posao \kol{deploy}
+  zatim objavljuje sajt.
+\end{enumerate}
+
+O zahtevu ,,sajt radi stalno'': besplatan Space se uspava posle oko 48 sati bez posetilaca.
+Prva sledeća poseta ga budi, što traje oko pola minuta do minut. Za sajt u biografiji to je
+prihvatljivo; stalno budan server se plaća.
+
+% =================================================================== GLAVA 8
+\chapter{Ograničenja i sledeći koraci}
+
+\section{Ograničenja}
+
+\begin{enumerate}
+\item \emph{Manji skup.} Modeli su učeni na 7\,038 polisa opcije A, a ne na celom skupu, zbog
+  kumulativne prirode promenljive \kol{N_claims_year}. Napomena na sajtu to kaže.
+\item \emph{Visoka frekvencija.} Prosečna frekvencija u skupu je oko 0{,}68 šteta godišnje,
+  što je mnogo za autoosiguranje. Ona odražava filter koji je primenjen pri objavljivanju
+  skupa (izbačeni su \kol{ID} sa štetama bez troška), pa predviđanja nisu realna tarifa.
+\item \emph{Podaci o vozilu.} Provera na neobrađenim podacima autora pokazala je da su
+  \kol{Power}, \kol{Year_matriculation} i \kol{N_doors} u objavljenom skupu prepisani na nivou
+  klijenta; u opciji A oko 26\,\% redova ima pogrešnu snagu. Modeli koriste objavljene podatke
+  kakvi jesu; odluka o ispravci je otvorena.
+\item \emph{Poreklo promenljive \kol{Type_risk}} u objavljenom skupu nije poznato.
+\item \emph{Nema nadzora.} Server ne beleži zahteve i ne prati promenu raspodele ulaza
+  \eng{data drift}. Za demonstraciju to nije potrebno, ali u pravom sistemu jeste
+  \cite{huyen}.
+\end{enumerate}
+
+\section{Sledeći koraci}
+
+\begin{enumerate}
+\item Posle spajanja u \kol{main}, pokrenuti \kol{train.py} još jednom, da bi
+  \kol{metadata.json} beležio commit sa konačnim kodom treninga.
+\item Dodati u \kol{README.md} adresu Space-a i sliku stranice.
+\item Ako autori skupa objasne obrazac u podacima, ponovo trenirati modele na većem skupu.
+  Arhitektura ostaje ista: menjaju se samo artefakti.
+\end{enumerate}
+
+Predlog stavke za biografiju:
+
+\begin{izlaz}[basicstyle=\scriptsize\ttfamily]
+Deployed Poisson GLM and XGBoost claim-frequency models as a FastAPI service in
+Docker on Hugging Face Spaces, with CI, input validation and train/serve parity tests.
+\end{izlaz}
+
+% =================================================================== DODATAK
+\appendix
+
+\chapter{Rešenja zadataka}
+
+\resenje{tolerancija}
+Test bi otkrio, na primer, pogrešan redosled kategorija za \kol{Type_fuel} u
+\kol{metadata.json}: XGBoost bi dizel i benzin zamenio mesta, pa bi se predviđanja za mnoge
+redove promenila za nekoliko procenata. Otkrio bi i zaboravljen član \kol{start_month} u GLM
+formuli. Test ne bi otkrio grešku u funkciji \kol{policy_to_row}, na primer zamenjene kodove
+za \kol{rural} i \kol{urban}, jer redovi u \kol{parity_cases.json} već sadrže kodove i ne
+prolaze kroz tu funkciju. Za nju je potreban poseban test sa poznatim ulazom i očekivanim
+kodom.
+
+\resenje{batch}
+Šema ulaza bi bila nova klasa sa jednim poljem \kol{policies: list[PolicyIn]} i
+ograničenjem dužine, npr.\ \kol{Field(min_length=1, max_length=1000)}. Ograničenje štiti
+server: bez njega jedan zahtev sa milion polisa može da zauzme svu memoriju. Pri
+računanju je bolje sve polise spojiti u jednu tabelu i pozvati model jednom, jer su NumPy i
+XGBoost mnogo brži na jednoj velikoj matrici nego na mnogo malih.
+
+\resenje{redosled}
+Svaka promena koda bi promenila sloj \kol{COPY src/ src/}, pa bi Docker morao ponovo da
+izvrši i sve korake posle njega, uključujući \kol{pip install}. Izgradnja bi umesto
+nekoliko sekundi trajala koliko i instalacija svih paketa (oko minut), i to pri svakoj, čak
+i najmanjoj, promeni koda.
+
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Literatura}
+
+\item[] \textbf{Uz glave 3 i 4 (FastAPI i Pydantic)}
+\bibitem{fastapi} FastAPI, \textit{Tutorial -- User Guide}: Request Body, Response Model,
+  Testing, Lifespan Events, Static Files.
+  \url{https://fastapi.tiangolo.com/tutorial/}
+\bibitem{pydantic} Pydantic v2, dokumentacija: \textit{Models}, \textit{Fields},
+  \textit{Validators}. \url{https://docs.pydantic.dev/}
+
+\item[] \textbf{Uz glavu 6 (Docker)}
+\bibitem{dockerdocs} Docker, \textit{Get started} (slike, kontejneri, slojevi),
+  \textit{Building best practices} i \textit{Multi-stage builds}.
+  \url{https://docs.docker.com/build/building/best-practices/}
+\bibitem{fastapidocker} FastAPI, \textit{Deployment -- FastAPI in Containers -- Docker}.
+  \url{https://fastapi.tiangolo.com/deployment/docker/}
+\bibitem{podman} Podman, \textit{Getting Started with Podman}.
+  \url{https://podman.io/docs}
+
+\item[] \textbf{Uz glavu 7 (automatizacija i objavljivanje)}
+\bibitem{ghactions} GitHub Actions, \textit{Quickstart} i \textit{Building and testing Python}.
+  \url{https://docs.github.com/en/actions}
+\bibitem{hfdocker} Hugging Face, \textit{Docker Spaces}.
+  \url{https://huggingface.co/docs/hub/spaces-sdks-docker}
+\bibitem{hfconfig} Hugging Face, \textit{Spaces Configuration Reference} i
+  \textit{Managing Spaces with GitHub Actions}.
+  \url{https://huggingface.co/docs/hub/spaces-config-reference}
+\bibitem{twelve} A.~Wiggins, \textit{The Twelve-Factor App}. \url{https://12factor.net}
+\bibitem{xgbio} XGBoost, \textit{Introduction to Model IO}.
+  \url{https://xgboost.readthedocs.io/en/stable/tutorials/saving_model.html}
+
+\item[] \textbf{Inženjerstvo mašinskog učenja, šira slika}
+\bibitem{huyen} C.~Huyen, \textit{Designing Machine Learning Systems}, O'Reilly, 2022.
+  Posebno glava 7 (postavljanje modela) i glava 8 (promena raspodele i nadzor).
+\bibitem{zinkevich} M.~Zinkevich, \textit{Rules of Machine Learning: Best Practices for ML
+  Engineering}, Google. \url{https://developers.google.com/machine-learning/guides/rules-of-ml}
+\bibitem{sculley} D.~Sculley et al., \textit{Hidden Technical Debt in Machine Learning
+  Systems}, NeurIPS 2015.
+\bibitem{breck} E.~Breck, S.~Cai, E.~Nielsen, M.~Salib, D.~Sculley, \textit{The ML Test Score:
+  A Rubric for ML Production Readiness and Technical Debt Reduction}, IEEE Big Data 2017.
+\bibitem{mitchell} M.~Mitchell et al., \textit{Model Cards for Model Reporting}, FAccT
+  (FAT*) 2019.
+\bibitem{madewithml} G.~Mohandas, \textit{Made With ML} (besplatan kurs MLOps).
+  \url{https://madewithml.com}
+\bibitem{burkov} A.~Burkov, \textit{Machine Learning Engineering}, True Positive Inc., 2020.
+
+\item[] \textbf{Podaci}
+\bibitem{rad} J.~Segura-Gisbert, J.~Lledó, J.~M.~Pavía,
+  \textit{Dataset of an actual motor vehicle insurance portfolio},
+  European Actuarial Journal 15 (2025), 241--253.
+  \url{https://doi.org/10.1007/s13385-024-00398-0}
+\bibitem{mendeley} J.~Lledó, J.~M.~Pavía,
+  \textit{Dataset of an actual motor vehicle insurance portfolio}, Mendeley Data, V2 (2024).
+  \url{https://doi.org/10.17632/5cxyb5fp4f.2}
+\end{thebibliography}
+
+\end{document}

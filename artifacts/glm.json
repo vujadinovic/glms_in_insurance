@@ -1,0 +1,151 @@
+{
+  "preprocessor": {
+    "binned_features": [
+      "licence_years",
+      "vehicle_age",
+      "Power",
+      "Weight"
+    ],
+    "categorical_features": [
+      "Type_risk",
+      "Area",
+      "Second_driver",
+      "Type_fuel",
+      "Payment"
+    ],
+    "linear_features": [
+      "start_month"
+    ],
+    "n_bins": 4,
+    "inner_bin_edges": {
+      "licence_years": [
+        12.148630136986302,
+        21.426027397260274,
+        32.14657534246575
+      ],
+      "vehicle_age": [
+        8.0,
+        13.0,
+        16.0
+      ],
+      "Power": [
+        75.0,
+        98.0,
+        115.0
+      ],
+      "Weight": [
+        1071.0,
+        1240.0,
+        1395.0
+      ]
+    },
+    "levels": {
+      "licence_years": [
+        "(-inf, 12.15]",
+        "(12.15, 21.43]",
+        "(21.43, 32.15]",
+        "(32.15, inf]"
+      ],
+      "vehicle_age": [
+        "(-inf, 8]",
+        "(8, 13]",
+        "(13, 16]",
+        "(16, inf]"
+      ],
+      "Power": [
+        "(-inf, 75]",
+        "(75, 98]",
+        "(98, 115]",
+        "(115, inf]"
+      ],
+      "Weight": [
+        "(-inf, 1071]",
+        "(1071, 1240]",
+        "(1240, 1395]",
+        "(1395, inf]"
+      ],
+      "Type_risk": [
+        "1",
+        "2",
+        "3"
+      ],
+      "Area": [
+        "0",
+        "1"
+      ],
+      "Second_driver": [
+        "0",
+        "1"
+      ],
+      "Type_fuel": [
+        "D",
+        "P",
+        "unknown"
+      ],
+      "Payment": [
+        "0",
+        "1"
+      ]
+    },
+    "reference_levels": {
+      "licence_years": "(21.43, 32.15]",
+      "vehicle_age": "(8, 13]",
+      "Power": "(-inf, 75]",
+      "Weight": "(1071, 1240]",
+      "Type_risk": "3",
+      "Area": "0",
+      "Second_driver": "0",
+      "Type_fuel": "D",
+      "Payment": "0"
+    },
+    "linear_means": {
+      "start_month": 2.6686479489566413
+    },
+    "feature_names": [
+      "intercept",
+      "start_month",
+      "licence_years=(-inf, 12.15]",
+      "licence_years=(12.15, 21.43]",
+      "licence_years=(32.15, inf]",
+      "vehicle_age=(-inf, 8]",
+      "vehicle_age=(13, 16]",
+      "vehicle_age=(16, inf]",
+      "Power=(75, 98]",
+      "Power=(98, 115]",
+      "Power=(115, inf]",
+      "Weight=(-inf, 1071]",
+      "Weight=(1240, 1395]",
+      "Weight=(1395, inf]",
+      "Type_risk=1",
+      "Type_risk=2",
+      "Area=1",
+      "Second_driver=1",
+      "Type_fuel=P",
+      "Type_fuel=unknown",
+      "Payment=1"
+    ]
+  },
+  "coefficients": {
+    "intercept": -0.6374964447822549,
+    "start_month": -0.02173006703282804,
+    "licence_years=(-inf, 12.15]": 0.23955740865834055,
+    "licence_years=(12.15, 21.43]": 0.03898613013510168,
+    "licence_years=(32.15, inf]": 0.07191711007524239,
+    "vehicle_age=(-inf, 8]": -0.4250565582686766,
+    "vehicle_age=(13, 16]": 0.06309285116667503,
+    "vehicle_age=(16, inf]": 0.06869982131866909,
+    "Power=(75, 98]": -0.010588271894263954,
+    "Power=(98, 115]": -0.11215986768403052,
+    "Power=(115, inf]": -0.0367002965323791,
+    "Weight=(-inf, 1071]": 0.06608868138990877,
+    "Weight=(1240, 1395]": 0.10406875298645714,
+    "Weight=(1395, inf]": 0.26084524764783135,
+    "Type_risk=1": -0.46703461873600904,
+    "Type_risk=2": 0.19758959654461147,
+    "Area=1": 0.20781959282432064,
+    "Second_driver=1": 0.22361355941809385,
+    "Type_fuel=P": -0.15724889917189344,
+    "Type_fuel=unknown": 0.028371499989125182,
+    "Payment=1": 0.30781596917740334
+  }
+}

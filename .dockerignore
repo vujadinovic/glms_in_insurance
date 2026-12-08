@@ -1,10 +1,19 @@
+# Only src/, app/, artifacts/ and requirements-api.txt go into the image.
 .git
+.github
 .venv
 venv
 data
 notebooks
 reports
 tests
+eksperimenti
+space
 **/__pycache__
 **/.ipynb_checkpoints
 *.egg-info
+*.pdf
+*.7z
+*.png
+reprod.py
+artifacts/parity_cases.json

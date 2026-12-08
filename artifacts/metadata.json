@@ -1,0 +1,258 @@
+{
+  "created_at": "2026-12-07T14:25:10+00:00",
+  "git_commit": "95ce07d",
+  "versions": {
+    "python": "3.14.10",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "statsmodels": "0.15.0",
+    "xgboost": "3.4.1"
+  },
+  "data": {
+    "rows": 7038,
+    "claims": 3336,
+    "exposure_years": 4838.432876712329,
+    "frequency": 0.689479442002052,
+    "period_start_min": "2017-12-01",
+    "period_start_max": "2018-06-30",
+    "out_of_scope": {
+      "Type_risk": [
+        4
+      ]
+    }
+  },
+  "prediction": {
+    "exposure_years": 1.0,
+    "start_month": 0
+  },
+  "glm": {
+    "n_parameters": 21,
+    "n_bins": 4
+  },
+  "xgboost": {
+    "features": [
+      "driver_age",
+      "licence_years",
+      "vehicle_age",
+      "Power",
+      "Cylinder_capacity",
+      "Value_vehicle",
+      "N_doors",
+      "Length",
+      "Weight",
+      "Area",
+      "Second_driver",
+      "Distribution_channel",
+      "Payment",
+      "start_month",
+      "Type_risk",
+      "Type_fuel"
+    ],
+    "categories": {
+      "Type_risk": [
+        1,
+        2,
+        3
+      ],
+      "Type_fuel": [
+        "D",
+        "P"
+      ]
+    },
+    "params": {
+      "objective": "count:poisson",
+      "tree_method": "hist",
+      "eta": 0.05,
+      "max_depth": 4,
+      "min_child_weight": 1.0,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "reg_lambda": 1.0,
+      "seed": 11231
+    },
+    "n_rounds": 186
+  },
+  "test_metrics": {
+    "glm": {
+      "mean_deviance": 1.2032614481598738,
+      "D2": 0.03857768758528546,
+      "MSE": 0.812423280610618,
+      "MAE": 0.6167445105068187,
+      "pred_obs_ratio": 1.032006466378997,
+      "gini": 0.1954216596403675
+    },
+    "xgboost": {
+      "mean_deviance": 1.1966030194337596,
+      "D2": 0.043897862974182966,
+      "MSE": 0.8074871110174682,
+      "MAE": 0.6177603583546649,
+      "pred_obs_ratio": 1.029025817861508,
+      "gini": 0.19416746288964304
+    },
+    "n_test_rows": 1399,
+    "n_test_claims": 639
+  },
+  "fields": {
+    "driver_age": {
+      "kind": "numeric",
+      "api_name": "driver_age",
+      "label": "Driver age",
+      "min": 18.394520547945206,
+      "p01": 20.984876712328767,
+      "median": 45.33150684931507,
+      "p99": 73.95608219178082,
+      "max": 78.47123287671234,
+      "missing_share": 0.0
+    },
+    "licence_years": {
+      "kind": "numeric",
+      "api_name": "licence_years",
+      "label": "Licence years",
+      "min": 0.0,
+      "p01": 0.27213698630136995,
+      "median": 21.426027397260274,
+      "p99": 52.11101369863014,
+      "max": 58.558904109589044,
+      "missing_share": 0.0
+    },
+    "vehicle_age": {
+      "kind": "numeric",
+      "api_name": "vehicle_age",
+      "label": "Vehicle age",
+      "min": 0.0,
+      "p01": 0.0,
+      "median": 13.0,
+      "p99": 31.0,
+      "max": 64.0,
+      "missing_share": 0.0
+    },
+    "Power": {
+      "kind": "numeric",
+      "api_name": "power",
+      "label": "Power",
+      "min": 0.0,
+      "p01": 0.0,
+      "median": 98.0,
+      "p99": 197.0,
+      "max": 340.0,
+      "missing_share": 0.0
+    },
+    "Weight": {
+      "kind": "numeric",
+      "api_name": "weight",
+      "label": "Weight",
+      "min": 52.0,
+      "p01": 87.0,
+      "median": 1240.0,
+      "p99": 2068.8900000000003,
+      "max": 2688.0,
+      "missing_share": 0.0
+    },
+    "Value_vehicle": {
+      "kind": "numeric",
+      "api_name": "vehicle_value",
+      "label": "Vehicle value",
+      "min": 570.96,
+      "p01": 1639.0,
+      "median": 18627.0,
+      "p99": 49584.46080000002,
+      "max": 140199.99,
+      "missing_share": 0.0
+    },
+    "Cylinder_capacity": {
+      "kind": "numeric",
+      "api_name": "cylinder_capacity",
+      "label": "Cylinder capacity",
+      "min": 49.0,
+      "p01": 49.0,
+      "median": 1598.0,
+      "p99": 2987.0,
+      "max": 5461.0,
+      "missing_share": 0.0
+    },
+    "N_doors": {
+      "kind": "numeric",
+      "api_name": "doors",
+      "label": "Doors",
+      "min": 0.0,
+      "p01": 0.0,
+      "median": 5.0,
+      "p99": 5.0,
+      "max": 6.0,
+      "missing_share": 0.0
+    },
+    "Length": {
+      "kind": "numeric",
+      "api_name": "length",
+      "label": "Length",
+      "min": 2.5,
+      "p01": 3.505,
+      "median": 4.262,
+      "p99": 5.651,
+      "max": 8.218,
+      "missing_share": 0.08539357772094346
+    },
+    "Type_risk": {
+      "kind": "category",
+      "api_name": "vehicle_type",
+      "label": "Vehicle type",
+      "options": {
+        "motorbike": 0.07350449709744127,
+        "van": 0.12239047172525011,
+        "passenger_car": 0.8041050311773086
+      },
+      "default": "passenger_car"
+    },
+    "Area": {
+      "kind": "category",
+      "api_name": "area",
+      "label": "Area",
+      "options": {
+        "rural": 0.7706491629804284,
+        "urban": 0.22935083701957162
+      },
+      "default": "rural"
+    },
+    "Second_driver": {
+      "kind": "category",
+      "api_name": "second_driver",
+      "label": "Second driver",
+      "options": {
+        "no": 0.8358599070909408,
+        "yes": 0.1641400929090592
+      },
+      "default": "no"
+    },
+    "Type_fuel": {
+      "kind": "category",
+      "api_name": "fuel",
+      "label": "Fuel",
+      "options": {
+        "petrol": 0.3554552928945634,
+        "diesel": 0.6319492103182962,
+        "unknown": 0.012595496787140408
+      },
+      "default": "diesel"
+    },
+    "Payment": {
+      "kind": "category",
+      "api_name": "payment",
+      "label": "Payment",
+      "options": {
+        "annual": 0.6557585723442664,
+        "half_yearly": 0.3442414276557337
+      },
+      "default": "annual"
+    },
+    "Distribution_channel": {
+      "kind": "category",
+      "api_name": "channel",
+      "label": "Channel",
+      "options": {
+        "agent": 0.5045101210173338,
+        "broker": 0.4954898789826662
+      },
+      "default": "agent"
+    }
+  }
+}
